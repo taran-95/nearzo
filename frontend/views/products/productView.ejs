@@ -163,16 +163,18 @@
             function loadStores() {
                 let cheapestPrice;
                 let totalStores = 0;
+                console.log("2,1");
                 navigator.geolocation.getCurrentPosition(
                     async ({ coords }) => {
                         try {
+                            console.log("2,2");
                             const response = await fetch(`http://localhost:3000/offers/nearby?productId=${productId}&radius=5000&lat=${coords.latitude}&long=${coords.longitude}`);
-                            
+                            console.log("2,3");
                             if(!response.ok) {
                                 const error = await response.json();
                                 throw new Error(error.message);
                             }
-
+                            
                             const offers = await response.json();
                             totalStores = offers.length;
                             if (offers.length === 0) {
@@ -185,7 +187,7 @@
                                 cheapestPrice = (cheapestPrice > offer.price) || !cheapestPrice ? offer.price : cheapestPrice;
                                 const formattedStorePrice = Number(offer.price).toLocaleString('en-IN');
                                 return `
-                                    <article class="store-card">
+                                    <article class="store-card" onclick=window.location.href='/store/${offer.shop_id}'>
                                         <div class="store-card-header">
                                             <div class="store-card-title-group">
                                                 <div class="store-card-name">
@@ -234,8 +236,11 @@
                         }
                 });
             }
+            console.log("1");
             loadUser();
+            console.log("2");
             loadStores();
+            console.log("3");
         </script>
     </body>
 </html>

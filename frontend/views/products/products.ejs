@@ -102,8 +102,9 @@
         </main>
 
         <!-- Slide-in Product Detail Drawer -->
+        <!--
         <aside id="productDrawer" class="product-drawer">
-            <!-- Full Product View Button (Circle with 3 lines on left side, in same line as close button) -->
+            
             <button type="button" class="drawer-view-full-btn" id="viewFullProductBtn" title="View Full Product Page">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10" stroke-width="2"></circle>
@@ -113,13 +114,11 @@
                 </svg>
             </button>
 
-            <!-- Close button (Cross at top right corner) -->
             <button type="button" class="drawer-close-btn" id="closeDrawerBtn" title="Close Product Details">
                 <i class="fa-solid fa-xmark"></i>
             </button>
 
             <div class="drawer-scroll-content">
-                <!-- TOP SECTION: Specific Product Details (Expanded) -->
                 <section class="drawer-top-section">
                     <div class="drawer-img-box" id="drawerImgBox">
                         <img id="drawerProductImg" src="" alt="Product Image">
@@ -145,7 +144,6 @@
                     </div>
                 </section>
 
-                <!-- BOTTOM SECTION: Available Stores Details in Card Format -->
                 <section class="drawer-bottom-section">
                     <div class="drawer-stores-header">
                         <div class="stores-section-title">
@@ -155,7 +153,6 @@
                         <span class="stores-filter-hint">Filter Radius:</span>
                     </div>
 
-                    <!-- Radius Filter Pills (100m, 500m, 1km, 3km, 5km, All) -->
                     <div class="radius-pills-row" id="radiusPillsRow">
                         <button type="button" class="radius-pill" data-radius="100">
                             <i class="fa-solid fa-person-walking"></i> 100m
@@ -177,7 +174,6 @@
                         </button>
                     </div>
 
-                    <!-- Sort Controls (Cheapest, Nearest, Highest Rated) -->
                     <div class="drawer-sort-row">
                         <span class="drawer-offers-summary" id="drawerOffersSummary">Showing available stores</span>
                         <div class="sort-select-wrapper">
@@ -190,13 +186,12 @@
                         </div>
                     </div>
 
-                    <!-- Available Stores Card List Container -->
                     <div class="stores-cards-list" id="drawerStoresList">
-                        <!-- Populated dynamically via JS -->
                     </div>
                 </section>
             </div>
         </aside>
+    -->
 
         <!-- Backdrop overlay for closing drawer when clicking outside -->
         <div id="drawerBackdrop" class="drawer-backdrop"></div>
@@ -210,6 +205,15 @@
 
             let debounceTimer = null;
             let controller = null;
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const urlParams = new URLSearchParams(window.location.search);
+                const searchQuery = urlParams.get('search');
+                if (searchQuery) {
+                    searchInput.value = searchQuery;
+                    runSearch(searchQuery);
+                }
+            });
 
             searchInput.addEventListener('input', async () => {
                 const query = searchInput.value;

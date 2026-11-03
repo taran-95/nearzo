@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateShopDto } from '../auth/dtos/createShop.dto.js';
@@ -7,16 +7,28 @@ import { CreateShopDto } from '../auth/dtos/createShop.dto.js';
 export class ShopService {
     constructor(private readonly prisma: PrismaService){}
 
-    findById(id: number) {
-        return this.prisma.shop.findUnique({
+    async findById(id: number) {
+        const shop = await this.prisma.shop.findUnique({
             where: {id},
         });
+
+        if(!shop) {
+            throw new NotFoundException("Store Not Found");
+        }
+
+        return shop;
     }
 
-    findByEmail(email: string) {
-        return this.prisma.shop.findUnique({
+    async findByEmail(email: string) {
+        const shop = await this.prisma.shop.findUnique({
             where: {email},
         });
+
+        if(!shop) {
+            throw new NotFoundException("Store Not Found");
+        }
+
+        return shop;
     }
 
     async create(createShopDto: CreateShopDto) {

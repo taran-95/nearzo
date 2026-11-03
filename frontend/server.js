@@ -5,12 +5,14 @@ const fs = require('fs');
 const app = express();
 const PORT = 5173;
 
-// EJS templates
+//////////////////////////////// EJS templates
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
 
-// SSR route
+///////////////////////// SSR route
+
+/////Product Routes
 app.get('/productList', async (req, res) => {
     const response = await fetch("http://localhost:3000/products", {method: "GET"});
 
@@ -57,6 +59,27 @@ app.get('/productListing/:id', async (req, res) => {
       const error = await authRes.json();
       console.log(error);
     }
+});
+
+/////User-Shop Routes
+app.get('/store/:id', async (req, res) => {
+  const storeId = req.params.id;
+
+  const storeRes = await fetch(`http://localhost:3000/shop/${storeId}`);
+  if (!storeRes.ok) {
+    const error = await storeRes.json();
+    throw new Error(error.message);
+  }
+  const store = await storeRes.json();
+
+  const offerRes = await fetch(`http://localhost:3000/offers/seller/${store.id}`);
+  if(!offerRes.ok) {
+    const error = await offerRes.json();
+    throw new Error(error.message);
+  }
+  const offers = await offerRes.json();
+
+  res.render('users-shops/storeProfile', {store, offers});
 });
 
 
