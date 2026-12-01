@@ -91,6 +91,9 @@
         <script>
             const API_BASE = 'http://localhost:3000';
 
+            const LOCATION_KEY = "user_location";
+            const CACHE_DURATION = 3 * 60 * 1000;
+
             const productId = Number(document.getElementById('productCard').dataset.productid);
             const storeCountBadgeDiv = document.getElementById('viewStoresCountBadge');
             const cheapestPriceDiv = document.getElementById('viewProductPrice');
@@ -160,82 +163,109 @@
                 return API_BASE + pathWithSlash;
             }
 
-            function loadStores() {
+            async function loadStores() {
                 let cheapestPrice;
                 let totalStores = 0;
                 console.log("2,1");
-                navigator.geolocation.getCurrentPosition(
-                    async ({ coords }) => {
-                        try {
-                            console.log("2,2");
-                            const response = await fetch(`http://localhost:3000/offers/nearby?productId=${productId}&radius=5000&lat=${coords.latitude}&long=${coords.longitude}`);
-                            console.log("2,3");
-                            if(!response.ok) {
-                                const error = await response.json();
-                                throw new Error(error.message);
-                            }
-                            
-                            const offers = await response.json();
-                            totalStores = offers.length;
-                            if (offers.length === 0) {
-                                storeListDiv.innerHTML = "No stores selling this product found nearby. Try increasing your search radius.";
-                                storeCountBadgeDiv.textContent = "0 Nearby Stores";
-                                cheapestPriceDiv.textContent = "No nearby shops found";
-                                return;
-                            }
-                            storeListDiv.innerHTML = offers.map(offer => {
-                                cheapestPrice = (cheapestPrice > offer.price) || !cheapestPrice ? offer.price : cheapestPrice;
-                                const formattedStorePrice = Number(offer.price).toLocaleString('en-IN');
-                                return `
-                                    <article class="store-card" onclick=window.location.href='/store/${offer.shop_id}'>
-                                        <div class="store-card-header">
-                                            <div class="store-card-title-group">
-                                                <div class="store-card-name">
-                                                    <i class="fa-solid fa-store" style="color: #2563eb;"></i>
-                                                    <span>${escapeHtml(offer.store_name)}</span>
-                                                </div>
-                                                <div class="store-card-location">
-                                                    <i class="fa-solid fa-location-dot" style="color: #ef4444;"></i>
-                                                    <span>${escapeHtml(offer.address)}</span>
-                                                </div>
-                                            </div>
+                const coords = await getUserLocation();
+                try {
+                    console.log("2,2");
+                    const response = await fetch(`http://localhost:3000/offers/nearby?productId=${productId}&radius=5000&lat=${coords.latitude}&long=${coords.longitude}`);
+                    console.log("2,3");
+                    if(!response.ok) {
+                        const error = await response.json();
+                        throw new Error(error.message);
+                    }
+                    
+                    const offers = await response.json();
+                    totalStores = offers.length;
+                    if (offers.length === 0) {
+                        storeListDiv.innerHTML = "No stores selling this product found nearby. Try increasing your search radius.";
+                        storeCountBadgeDiv.textContent = "0 Nearby Stores";
+                        cheapestPriceDiv.textContent = "No nearby shops found";
+                        return;
+                    }
+                    storeListDiv.innerHTML = offers.map(offer => {
+                        cheapestPrice = (cheapestPrice > offer.price) || !cheapestPrice ? offer.price : cheapestPrice;
+                        const formattedStorePrice = Number(offer.price).toLocaleString('en-IN');
+                        return `
+                            <article class="store-card" onclick=window.location.href='/store/${offer.shop_id}'>
+                                <div class="store-card-header">
+                                    <div class="store-card-title-group">
+                                        <div class="store-card-name">
+                                            <i class="fa-solid fa-store" style="color: #2563eb;"></i>
+                                            <span>${escapeHtml(offer.store_name)}</span>
                                         </div>
+                                        <div class="store-card-location">
+                                            <i class="fa-solid fa-location-dot" style="color: #ef4444;"></i>
+                                            <span>${escapeHtml(offer.address)}</span>
+                                        </div>
+                                    </div>
+                                </div>
 
-                                        <div class="store-card-info-row">
-                                            <div class="store-distance-info">
-                                                <i class="fa-solid fa-person-walking"></i>
-                                                <span>${escapeHtml(offer.distance_km.toFixed(2) + 'km away')}</span>
-                                            </div>
-                                            <div class="store-price-info">
-                                                <span class="store-price-currency">₹</span>
-                                                <span class="store-price-amount">${formattedStorePrice}</span>
-                                            </div>
-                                            <div class="store-updated-info">
-                                                <i class="fa-regular fa-clock"></i>
-                                                <span>${escapeHtml(offer.updated_at || 'Recently updated')}</span>
-                                            </div>
-                                        </div>
+                                <div class="store-card-info-row">
+                                    <div class="store-distance-info">
+                                        <i class="fa-solid fa-person-walking"></i>
+                                        <span>${escapeHtml(offer.distance_km.toFixed(2) + 'km away')}</span>
+                                    </div>
+                                    <div class="store-price-info">
+                                        <span class="store-price-currency">₹</span>
+                                        <span class="store-price-amount">${formattedStorePrice}</span>
+                                    </div>
+                                    <div class="store-updated-info">
+                                        <i class="fa-regular fa-clock"></i>
+                                        <span>${escapeHtml(offer.updated_at || 'Recently updated')}</span>
+                                    </div>
+                                </div>
 
-                                        <div class="store-card-actions">
-                                            <!--<button type="button" class="btn-reserve">
-                                                <i class="fa-solid fa-bookmark"></i> Reserve Here
-                                            </button>-->
-                                            <button type="button" class="btn-direction" onclick="
-                                            window.open('https://www.google.com/maps/dir/?api=1&destination=${offer.shop_lat},${offer.shop_long}', '_blank', 'noopener,noreferrer')">
-                                                <i class="fa-solid fa-diamond-turn-right"></i> Directions
-                                            </button>
-                                        </div>
-                                    </article>
-                                `;
-                            }).join('');
-                            
-                            storeCountBadgeDiv.textContent = `${totalStores} Nearby Stores`;
-                            cheapestPriceDiv.textContent = `₹${cheapestPrice}`;
-                        } catch (error) {
-                            errorDiv.textContent = error.message;
+                                <div class="store-card-actions">
+                                    <!--<button type="button" class="btn-reserve">
+                                        <i class="fa-solid fa-bookmark"></i> Reserve Here
+                                    </button>-->
+                                    <button type="button" class="btn-direction" onclick="
+                                    window.open('https://www.google.com/maps/dir/?api=1&destination=${offer.shop_lat},${offer.shop_long}', '_blank', 'noopener,noreferrer')">
+                                        <i class="fa-solid fa-diamond-turn-right"></i> Directions
+                                    </button>
+                                </div>
+                            </article>
+                        `;
+                    }).join('');
+                    
+                    storeCountBadgeDiv.textContent = `${totalStores} Nearby Stores`;
+                    cheapestPriceDiv.textContent = `₹${cheapestPrice}`;
+                    console.log("2,4");
+                } catch (error) {
+                    errorDiv.textContent = error.message;
+                }
+            }
+
+            function getUserLocation() {
+                return new Promise((resolve, reject) => {
+                    try {
+                        const cached = JSON.parse(localStorage.getItem(LOCATION_KEY));
+
+                        if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
+                            return resolve(cached);
                         }
+                    } 
+                    catch {}
+
+                    // Request fresh location
+                    navigator.geolocation.getCurrentPosition((position) => {
+                        const location = {
+                            latitude: position.coords.latitude,
+                            longitude: position.coords.longitude,
+                            accuracy: position.coords.accuracy,
+                            timestamp: Date.now()
+                        };
+
+                        localStorage.setItem(LOCATION_KEY, JSON.stringify(location));
+
+                        resolve(location);
+                    });
                 });
             }
+
             console.log("1");
             loadUser();
             console.log("2");
