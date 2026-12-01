@@ -69,17 +69,22 @@
                     <div class="product-view-desc-section">
                         <h3 class="product-view-desc-title">
                             <i class="fa-solid fa-circle-info" style="color: #2563eb;"></i> Product Description
-                        </h3>
+                        </h3><br>
                         <p class="product-view-desc-text" id="viewProductDesc">
                             <%= productData.description || 'No description provided.' %>
                         </p>
                     </div>
+                    <br>
                     <div class="error" id="error-div"></div>
-                    <!-- Stores Carrying This Product -->
+                    <br>
+
                     <div class="product-view-stores-section">
                         <h3 class="product-view-stores-title">
                             <i class="fa-solid fa-store" style="color: #2563eb;"></i> Available Nearby Stores
                         </h3>
+                        Enter Radius: <input type="number" id="radiusInput" value="5000" min="100" max="50000" step="100"> meters
+                        <button id="updateRadiusBtn">Search Stores</button>
+                        <br><br>
                         <div class="stores-cards-list" id="viewStoresList">
                             Loading...
                         </div>
@@ -93,6 +98,9 @@
 
             const LOCATION_KEY = "user_location";
             const CACHE_DURATION = 3 * 60 * 1000;
+
+            const radiusInput = document.getElementById('radiusInput');
+            const updateRadiusBtn = document.getElementById('updateRadiusBtn');
 
             const productId = Number(document.getElementById('productCard').dataset.productid);
             const storeCountBadgeDiv = document.getElementById('viewStoresCountBadge');
@@ -163,14 +171,14 @@
                 return API_BASE + pathWithSlash;
             }
 
-            async function loadStores() {
+            async function loadStores(radius=5000) {
                 let cheapestPrice;
                 let totalStores = 0;
                 console.log("2,1");
                 const coords = await getUserLocation();
                 try {
                     console.log("2,2");
-                    const response = await fetch(`http://localhost:3000/offers/nearby?productId=${productId}&radius=5000&lat=${coords.latitude}&long=${coords.longitude}`);
+                    const response = await fetch(`http://localhost:3000/offers/nearby?productId=${productId}&radius=${radius/1000}&lat=${coords.latitude}&long=${coords.longitude}`);
                     console.log("2,3");
                     if(!response.ok) {
                         const error = await response.json();
@@ -189,12 +197,14 @@
                         cheapestPrice = (cheapestPrice > offer.price) || !cheapestPrice ? offer.price : cheapestPrice;
                         const formattedStorePrice = Number(offer.price).toLocaleString('en-IN');
                         return `
-                            <article class="store-card" onclick=window.location.href='/store/${offer.shop_id}'>
+                            <article class="store-card">
                                 <div class="store-card-header">
                                     <div class="store-card-title-group">
                                         <div class="store-card-name">
                                             <i class="fa-solid fa-store" style="color: #2563eb;"></i>
-                                            <span>${escapeHtml(offer.store_name)}</span>
+                                            <span onclick=window.location.href='/store/${offer.shop_id}' style="cursor: pointer;">
+                                                ${escapeHtml(offer.store_name)}
+                                            </span>
                                         </div>
                                         <div class="store-card-location">
                                             <i class="fa-solid fa-location-dot" style="color: #ef4444;"></i>
@@ -265,6 +275,11 @@
                     });
                 });
             }
+
+            updateRadiusBtn.addEventListener("click", (e) => {
+                e.preventDefault();
+                loadStores(radiusInput.value);
+            });
 
             console.log("1");
             loadUser();
