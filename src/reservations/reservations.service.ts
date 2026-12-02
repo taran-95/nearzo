@@ -73,4 +73,18 @@ export class ReservationsService {
             }
         });
     }
+
+    cancelReservation(id: number, userId: number) {
+        //TODO: maybe, add cancel option for shop users too
+        return this.prisma.reservation.update({
+            where: {
+                id: id,
+                userId: userId,
+                status: ReservationStatus.CONFIRMED || ReservationStatus.PENDING
+            },
+            data: {
+                status: ReservationStatus.CANCELLED
+            }
+        });
+    }
 }

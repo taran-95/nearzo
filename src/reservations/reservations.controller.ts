@@ -35,8 +35,15 @@ export class ReservationsController {
 
     @UseGuards(SessionAuthGuard, UserTypeGuard)
     @UserTypes('user')
-    @Patch(':id') 
+    @Patch('edit/:id') 
     editReservationDetails(@Param('id', ParseIntPipe) id: number, @Body() dto: EditReservationDetailsDto, @Req() req: Request) {
         return this.reservationsService.editReservationDetails(id, dto, req.session.userId!);
     }
+
+    @UseGuards(SessionAuthGuard)
+    @Patch('cancel/:id')
+    cancelReservation(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
+        return this.reservationsService.cancelReservation(id, req.session.userId!);
+    }
+
 }
