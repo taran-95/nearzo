@@ -109,7 +109,7 @@
             const errorDiv = document.getElementById('error-div');
             const viewStockBadge = document.getElementById('viewStockBadge');
 
-            const userId = null;
+            let userId = null;
 
             //TODO: offer btns for buisness users
             async function loadUser() {
@@ -124,6 +124,8 @@
                     }
 
                     const user = await authResponse.json();
+                    userId = user.user.id;
+
                     if(user.userType === 'shop') {
                         const offerResponse = await fetch(`http://localhost:3000/offers/seller_product?seller=${user.user.id}&product=${productId}`);
                         
@@ -193,9 +195,34 @@
                         cheapestPriceDiv.textContent = "No nearby shops found";
                         return;
                     }
+
+                    let reservedOfferIdSet = new Set();
+                    if(userId){
+                        const reservationsRes = await fetch(`http://localhost:3000/reservations/user/${userId}`);
+                        if(!reservationsRes.ok) {
+                            const error = await reservationsRes.json();
+                            throw new Error(error.message);
+                        }
+                        const reservations = await reservationsRes.json();
+                        reservedOfferIdSet = new Set(reservations.map((reservation) => reservation.offerId));
+
+                    }
                     storeListDiv.innerHTML = offers.map(offer => {
                         cheapestPrice = (cheapestPrice > offer.price) || !cheapestPrice ? offer.price : cheapestPrice;
                         const formattedStorePrice = Number(offer.price).toLocaleString('en-IN');
+                        const isReserved = Boolean(userId) && reservedOfferIdSet.has(offer.offer_id);
+
+                        const reservationActionHtml = !userId ? ''
+                            : !isReserved ?
+                                `<button id="reserveBtn" type="button" class="btn-direction" onclick="reserve(${offer.offer_id}, this)">
+                                    <i class="fa-solid fa-bookmark"></i> Reserve Here
+                                </button>`
+                                :
+                                `<button id="cancelReservationBtn" type="button" class="btn-direction" onclick="cancelReservation(${offer.offer_id}, this)">
+                                    <i class="fa-solid fa-bookmark"></i> Cancel Reservation
+                                </button>`;
+
+
                         return `
                             <article class="store-card">
                                 <div class="store-card-header">
@@ -229,9 +256,7 @@
                                 </div>
 
                                 <div class="store-card-actions">
-                                    <button type="button" class="btn-reserve">
-                                        <i class="fa-solid fa-bookmark"></i> Reserve Here
-                                    </button>
+                                    ${reservationActionHtml}
                                     <button type="button" class="btn-direction" onclick="
                                     window.open('https://www.google.com/maps/dir/?api=1&destination=${offer.shop_lat},${offer.shop_long}', '_blank', 'noopener,noreferrer')">
                                         <i class="fa-solid fa-diamond-turn-right"></i> Directions
@@ -246,6 +271,65 @@
                     console.log("2,4");
                 } catch (error) {
                     errorDiv.textContent = error.message;
+                }
+            }
+
+            function setReservationButtonState(buttonEl, offerId, reserved) {
+                if (!buttonEl) return;
+
+                if (reserved) {
+                    buttonEl.innerHTML = `<i class="fa-solid fa-bookmark"></i> Cancel Reservation`;
+                    buttonEl.setAttribute('onclick', `cancelReservation(${offerId}, this)`);
+                } else {
+                    buttonEl.innerHTML = `<i class="fa-solid fa-bookmark"></i> Reserve Here`;
+                    buttonEl.setAttribute('onclick', `reserve(${offerId}, this)`);
+                }
+            }
+
+            async function cancelReservation(offerId, buttonEl) {
+                buttonEl.disabled = true;
+                try {
+                    const response = await fetch(`http://localhost:3000/reservations/cancel/${offerId}`, {method: "PATCH", credentials: "include"});
+
+                    if(!response.ok) {
+                        const error = await response.json();
+                        throw new Error(error.message);
+                    }
+
+                    setReservationButtonState(buttonEl, offerId, false)
+                } catch (error) {
+                    throw new Error(error.message);
+                } finally {
+                    buttonEl.disabled = true;
+                }
+            }
+
+            async function reserve(offerId, buttonEl) {
+                const data = {
+                    offerId,
+                    quantity: 1
+                };
+                buttonEl.disabled = true;
+                try {
+                    const response = await fetch('http://localhost:3000/reservations', {
+                        method: "POST",
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        credentials: 'include',
+                        body: JSON.stringify(data)
+                    });
+
+                    if(!response.ok) {
+                        const error = await response.json();
+                        throw new Error(error.message);
+                    }
+
+                    setReservationButtonState(buttonEl, offerId, true)
+                } catch (error) {
+                    throw new Error(error.message);
+                } finally {
+                    buttonEl.disabled = false
                 }
             }
 
