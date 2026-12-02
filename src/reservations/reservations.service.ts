@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service.js';
 import { CreateReservationDto } from './dtos/createReservation.dto.js';
 import { ReservationStatus } from 'src/generated/prisma/enums.js';
+import { EditReservationDetailsDto } from './dtos/editReservationDetails.dto.js';
 
 @Injectable()
 export class ReservationsService {
@@ -60,5 +61,16 @@ export class ReservationsService {
         //TODO send a notification to shop
     }
 
-    
+    editReservationDetails(id: number, dto: EditReservationDetailsDto, userId: number) {
+        return this.prisma.reservation.update({
+            where: {
+                id: id,
+                userId: userId,
+                status: ReservationStatus.CONFIRMED || ReservationStatus.PENDING
+            },
+            data: {
+                quantity: dto.quantity
+            }
+        });
+    }
 }
