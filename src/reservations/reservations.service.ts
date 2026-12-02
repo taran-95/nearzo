@@ -88,6 +88,20 @@ export class ReservationsService {
         });
     }
 
+    completeReservation(id: number, userId: number) {
+        return this.prisma.reservation.update({
+            where: {
+                id: id,
+                userId: userId,
+                status: ReservationStatus.CONFIRMED || ReservationStatus.PENDING
+            },
+            data: {
+                status: ReservationStatus.COMPLETED,
+                completed_at: new Date()
+            }
+        });
+    }
+
     deleteReservation(id: number, userId: number) {
         return this.prisma.reservation.delete({
             where: {

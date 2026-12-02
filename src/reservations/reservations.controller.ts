@@ -46,6 +46,13 @@ export class ReservationsController {
     cancelReservation(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
         return this.reservationsService.cancelReservation(id, req.session.userId!);
     }
+
+    @UseGuards(SessionAuthGuard, UserTypeGuard)
+    @UserTypes('shop')
+    @Patch('complete/:id')
+    completeReservation(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
+        return this.reservationsService.completeReservation(id, req.session.userId!);
+    }
     
     @UseGuards(SessionAuthGuard, UserTypeGuard)
     @UserTypes('user')
