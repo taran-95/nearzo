@@ -23,6 +23,13 @@ enum ProductSource {
   UPCITEMDB
 }
 
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
 model ProductApiUsage {
   id Int @id @default(autoincrement())
   provider ProductSource @unique
@@ -150,8 +157,11 @@ model Reservation {
   userId Int
   quantity Int
 
+  status ReservationStatus
+
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
+  completed_at DateTime?
 
   offer Offer @relation(fields: [offerId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
