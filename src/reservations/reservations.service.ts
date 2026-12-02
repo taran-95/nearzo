@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateReservationDto } from './dtos/createReservation.dto.js';
 import { ReservationStatus } from '../generated/prisma/enums.js';
 import { EditReservationDetailsDto } from './dtos/editReservationDetails.dto.js';
+import { Prisma } from '../generated/prisma/client.js';
 
 @Injectable()
 export class ReservationsService {
@@ -61,55 +62,93 @@ export class ReservationsService {
         //TODO send a notification to shop
     }
 
-    editReservationDetails(id: number, dto: EditReservationDetailsDto, userId: number) {
-        return this.prisma.reservation.update({
-            where: {
-                id: id,
-                userId: userId,
-                status: ReservationStatus.CONFIRMED || ReservationStatus.PENDING
-            },
-            data: {
-                quantity: dto.quantity
+    async editReservationDetails(id: number, dto: EditReservationDetailsDto, userId: number) {
+        try{
+            return await this.prisma.reservation.update({
+                where: {
+                    id: id,
+                    userId: userId,
+                    status: {
+                        in: [
+                            ReservationStatus.CONFIRMED, ReservationStatus.PENDING
+                        ]
+                    }
+                },
+                data: {
+                    quantity: dto.quantity
+                }
+            });
+        } catch (error) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+                throw new NotFoundException('Reservation not found');
             }
-        });
+            throw error;
+        }
     }
 
-    cancelReservation(id: number, userId: number) {
+    async cancelReservation(id: number, userId: number) {
         //TODO: maybe, add cancel option for shop users too
-        return this.prisma.reservation.update({
-            where: {
-                id: id,
-                userId: userId,
-                status: ReservationStatus.CONFIRMED || ReservationStatus.PENDING
-            },
-            data: {
-                status: ReservationStatus.CANCELLED
+        try {
+            return await this.prisma.reservation.update({
+                where: {
+                    id: id,
+                    userId: userId,
+                    status: {
+                        in: [ReservationStatus.CONFIRMED, ReservationStatus.PENDING]
+                    }
+                },
+                data: {
+                    status: ReservationStatus.CANCELLED
+                }
+            });
+        } catch(error) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+                throw new NotFoundException('Reservation not found');
             }
-        });
+            throw error;
+        }
     }
 
-    completeReservation(id: number, userId: number) {
-        return this.prisma.reservation.update({
-            where: {
-                id: id,
-                userId: userId,
-                status: ReservationStatus.CONFIRMED || ReservationStatus.PENDING
-            },
-            data: {
-                status: ReservationStatus.COMPLETED,
-                completed_at: new Date()
+    async completeReservation(id: number, userId: number) {
+        try {
+            return await this.prisma.reservation.update({
+                where: {
+                    id: id,
+                    userId: userId,
+                    status: {
+                        in: [ReservationStatus.CONFIRMED, ReservationStatus.PENDING]
+                    }
+                },
+                data: {
+                    status: ReservationStatus.COMPLETED,
+                    completed_at: new Date()
+                }
+            });
+        } catch (error) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+                throw new NotFoundException('Reservation not found');
             }
-        });
+            throw error;
+        }
     }
 
-    deleteReservation(id: number, userId: number) {
-        return this.prisma.reservation.delete({
-            where: {
-                id: id,
-                userId: userId,
-                status: ReservationStatus.COMPLETED || ReservationStatus.CANCELLED
+    async deleteReservation(id: number, userId: number) {
+        try {
+            return await this.prisma.reservation.delete({
+                where: {
+                    id: id,
+                    userId: userId,
+                    status: {
+                        in: [ReservationStatus.COMPLETED, ReservationStatus.CANCELLED]
+                    }
+                }
+            });
+        } catch (error) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+                throw new NotFoundException('Reservation not found');
             }
-        });
+            throw error;
+        }
     }
     
 }
