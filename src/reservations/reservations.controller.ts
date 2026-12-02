@@ -1,8 +1,8 @@
 import { Controller, Get, Post, Param, ParseIntPipe, UseGuards, Body, Req, Patch, Delete } from '@nestjs/common';
 import { ReservationsService } from './reservations.service.js';
-import { SessionAuthGuard } from 'src/auth/guards/sessionAuth.guard.js';
-import { UserTypeGuard } from 'src/auth/guards/userType.guard.js';
-import { UserTypes } from 'src/auth/decorators/userTypes.decorator.js';
+import { SessionAuthGuard } from '../auth/guards/sessionAuth.guard.js';
+import { UserTypeGuard } from '../auth/guards/userType.guard.js';
+import { UserTypes } from '../auth/decorators/userTypes.decorator.js';
 import { CreateReservationDto } from './dtos/createReservation.dto.js';
 import type { Request } from 'express';
 import { EditReservationDetailsDto } from './dtos/editReservationDetails.dto.js';

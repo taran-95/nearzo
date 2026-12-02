@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ReservationsService } from './reservations.service.js';
 import { ReservationsController } from './reservations.controller.js';
-import { PrismaModule } from 'src/prisma/prisma.module.js';
+import { PrismaModule } from '../prisma/prisma.module.js';
 
 @Module({
   providers: [ReservationsService],

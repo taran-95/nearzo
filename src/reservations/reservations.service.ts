@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateReservationDto } from './dtos/createReservation.dto.js';
-import { ReservationStatus } from 'src/generated/prisma/enums.js';
+import { ReservationStatus } from '../generated/prisma/enums.js';
 import { EditReservationDetailsDto } from './dtos/editReservationDetails.dto.js';
 
 @Injectable()
