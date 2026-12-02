@@ -87,4 +87,15 @@ export class ReservationsService {
             }
         });
     }
+
+    deleteReservation(id: number, userId: number) {
+        return this.prisma.reservation.delete({
+            where: {
+                id: id,
+                userId: userId,
+                status: ReservationStatus.COMPLETED || ReservationStatus.CANCELLED
+            }
+        });
+    }
+    
 }
