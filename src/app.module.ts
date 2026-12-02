@@ -11,6 +11,7 @@ import { OffersModule } from './offers/offers.module.js';
 import { RedisModule } from './redis/redis.module.js';
 import { CacheModule } from '@nestjs/cache-manager';
 import { createKeyv } from '@keyv/redis';
+import { ReservationsModule } from './reservations/reservations.module.js';
 
 @Module({
   imports: [ProductsModule, PrismaModule, AuthModule, UsersModule, ShopModule, OffersModule, RedisModule,
@@ -20,7 +21,8 @@ import { createKeyv } from '@keyv/redis';
         stores: [createKeyv('redis://localhost:6379')],
         ttl: 60 * 60, // 1 hour
       })
-    })
+    }),
+    ReservationsModule
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService],
