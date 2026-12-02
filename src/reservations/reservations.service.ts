@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateReservationDto } from './dtos/createReservation.dto.js';
 import { ReservationStatus } from '../generated/prisma/enums.js';
@@ -50,15 +50,21 @@ export class ReservationsService {
     }
 
     async createReservation(dto: CreateReservationDto, userId: number) {
-        return this.prisma.reservation.create({
-            data: {
-                offerId: dto.offerId,
-                userId: userId,
-                quantity: dto.quantity,
-                status: ReservationStatus.CONFIRMED
+        try {
+            return await this.prisma.reservation.create({
+                data: {
+                    offerId: dto.offerId,
+                    userId: userId,
+                    quantity: dto.quantity,
+                    status: ReservationStatus.CONFIRMED
+                }
+            });
+        } catch (error) {
+            if(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+                throw new ConflictException("You already have a reservation for this offer");
             }
-        });
-
+            throw error;
+        }
         //TODO send a notification to shop
     }
 
