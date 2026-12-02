@@ -1,7 +1,34 @@
-import { Controller } from '@nestjs/common';
+import { Controller, Get, Post, Param, ParseIntPipe, UseGuards, Body, Req } from '@nestjs/common';
 import { ReservationsService } from './reservations.service.js';
+import { SessionAuthGuard } from 'src/auth/guards/sessionAuth.guard.js';
+import { UserTypeGuard } from 'src/auth/guards/userType.guard.js';
+import { UserTypes } from 'src/auth/decorators/userTypes.decorator.js';
+import { CreateReservationDto } from './dtos/createReservation.dto.js';
+import type { Request } from 'express';
 
 @Controller('reservations')
 export class ReservationsController {
     constructor(private readonly reservationsService: ReservationsService) {}
+
+    @Get('user/:id')
+    getReservationByUserId(@Param('id', ParseIntPipe) id: number) {
+        return this.reservationsService.getReservationsByUserId(id);
+    }
+
+    @Get('shop/:id')
+    getReservationByShopId(@Param('id', ParseIntPipe) id: number) {
+        return this.reservationsService.getReservationsByShopId(id);
+    }
+
+    @Get(':id')
+    getReservationById(@Param('id', ParseIntPipe) id: number) {
+        return this.reservationsService.getReservationById(id);
+    }
+
+    @UseGuards(SessionAuthGuard, UserTypeGuard)
+    @UserTypes('user')
+    @Post()
+    createReservation(@Body() dto: CreateReservationDto, @Req() req: Request) {
+        return this.reservationsService.createReservation(dto, req.session.userId!);
+    }
 }

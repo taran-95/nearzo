@@ -1,4 +1,64 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from 'src/prisma/prisma.service.js';
+import { CreateReservationDto } from './dtos/createReservation.dto.js';
+import { ReservationStatus } from 'src/generated/prisma/enums.js';
 
 @Injectable()
-export class ReservationsService {}
+export class ReservationsService {
+    constructor(private readonly prisma: PrismaService) {}
+
+    async getReservationById(id: number) {
+        const reservation = await this.prisma.reservation.findUnique({where: {id}});
+        if (!reservation) {
+            throw new NotFoundException("Reservation not found");
+        }
+        return reservation;
+    }
+
+    getReservationsByUserId(id: number) {
+        return this.prisma.reservation.findMany({
+            where: {
+                userId: id
+            }
+        });
+    }
+
+    async getReservationsByShopId(id: number) {
+        const offers = await this.prisma.offer.findMany({
+            select: {
+                id: true
+            },
+            where: {
+                sellerId: id
+            }
+        });
+
+        const offerIds = offers.map((offer) => offer.id);
+        if(!offerIds.length) {
+            return [];
+        }
+
+        return this.prisma.reservation.findMany({
+            where: {
+                offerId: {
+                    in: offerIds
+                }
+            }
+        });
+    }
+
+    async createReservation(dto: CreateReservationDto, userId: number) {
+        return this.prisma.reservation.create({
+            data: {
+                offerId: dto.offerId,
+                userId: userId,
+                quantity: dto.quantity,
+                status: ReservationStatus.CONFIRMED
+            }
+        });
+
+        //TODO send a notification to shop
+    }
+
+    
+}
