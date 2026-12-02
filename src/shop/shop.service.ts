@@ -7,28 +7,16 @@ import { CreateShopDto } from '../auth/dtos/createShop.dto.js';
 export class ShopService {
     constructor(private readonly prisma: PrismaService){}
 
-    async findById(id: number) {
-        const shop = await this.prisma.shop.findUnique({
+    findById(id: number) {
+        return this.prisma.shop.findUnique({
             where: {id},
         });
-
-        if(!shop) {
-            throw new NotFoundException("Store Not Found");
-        }
-
-        return shop;
     }
 
-    async findByEmail(email: string) {
-        const shop = await this.prisma.shop.findUnique({
+    findByEmail(email: string) {
+        return this.prisma.shop.findUnique({
             where: {email},
         });
-
-        if(!shop) {
-            throw new NotFoundException("Store Not Found");
-        }
-
-        return shop;
     }
 
     async create(createShopDto: CreateShopDto) {

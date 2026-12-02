@@ -70,7 +70,11 @@ app.get('/store/:id', async (req, res) => {
     const error = await storeRes.json();
     throw new Error(error.message);
   }
+
   const store = await storeRes.json();
+  if (!store){
+    throw new Error("Store not found");
+  }
 
   const offerRes = await fetch(`http://localhost:3000/offers/seller/${store.id}`);
   if(!offerRes.ok) {
