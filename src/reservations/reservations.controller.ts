@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Param, ParseIntPipe, UseGuards, Body, Req, Patch, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Param, ParseIntPipe, UseGuards, Body, Req, Patch, Delete, Query } from '@nestjs/common';
 import { ReservationsService } from './reservations.service.js';
 import { SessionAuthGuard } from '../auth/guards/sessionAuth.guard.js';
 import { UserTypeGuard } from '../auth/guards/userType.guard.js';
@@ -44,7 +44,15 @@ export class ReservationsController {
     @UserTypes('user')
     @Patch('cancel/:id')
     cancelReservation(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
+        //TODO shops can cancel
         return this.reservationsService.cancelReservation(id, req.session.userId!);
+    }
+
+    @UseGuards(SessionAuthGuard, UserTypeGuard)
+    @UserTypes('user')
+    @Patch('cancel')
+    cancelReservationByOfferId(@Query('offer', ParseIntPipe) offerId: number, @Req() req: Request) {
+        return this.reservationsService.cancelReservationByOfferId(req.session.userId!, offerId);
     }
 
     @UseGuards(SessionAuthGuard, UserTypeGuard)

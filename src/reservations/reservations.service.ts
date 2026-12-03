@@ -115,6 +115,25 @@ export class ReservationsService {
         }
     }
 
+    async cancelReservationByOfferId(userId: number, offerId: number) {
+        const result = await this.prisma.reservation.updateMany({
+            where: {
+                userId: userId,
+                offerId: offerId,
+                status: {
+                    in: [ReservationStatus.CONFIRMED, ReservationStatus.PENDING]
+                }
+            },
+            data: {
+                status: ReservationStatus.CANCELLED
+            }
+        });
+
+        if (result.count === 0) {
+            throw new NotFoundException('Reservation not found');
+        }
+    }
+
     async completeReservation(id: number, userId: number) {
         try {
             return await this.prisma.reservation.update({
