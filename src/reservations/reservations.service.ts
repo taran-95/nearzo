@@ -43,7 +43,22 @@ export class ReservationsService {
                     select: {
                         productId: true,
                         sellerId: true,
-                        price: true
+                        price: true,
+                        seller: {
+                            select: {
+                                store_name: true,
+                                owner_name: true,
+                                address: true,
+                                phone: true
+                            }
+                        }
+                    }
+                },
+
+                user: {
+                    select: {
+                        name: true,
+                        phone: true
                     }
                 }
             },
@@ -153,7 +168,22 @@ export class ReservationsService {
                     select: {
                         productId: true,
                         sellerId: true,
-                        price: true
+                        price: true,
+                        seller: {
+                            select: {
+                                store_name: true,
+                                owner_name: true,
+                                address: true,
+                                phone: true
+                            }
+                        }
+                    }
+                },
+
+                user: {
+                    select: {
+                        name: true,
+                        phone: true
                     }
                 }
             },

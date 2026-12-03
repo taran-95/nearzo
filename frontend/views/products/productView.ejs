@@ -110,6 +110,7 @@
             const viewStockBadge = document.getElementById('viewStockBadge');
 
             let userId = null;
+            let userType = null;
 
             //TODO: offer btns for buisness users
             async function loadUser() {
@@ -127,6 +128,7 @@
                     userId = user.user.id;
 
                     if(user.userType === 'shop') {
+                        userType = 'shop';
                         const offerResponse = await fetch(`http://localhost:3000/offers/seller_product?seller=${user.user.id}&product=${productId}`);
                         
                         if(!offerResponse.ok) {
@@ -147,6 +149,8 @@
                             <a href="/offers/editOffer?productId=${productId}&offerId=${offer.id}">Edit your offer for this product</a>
                             `;    
                         }
+                    } else {
+                        userType = 'user';
                     }
                 } catch (error) {
                     errorDiv.textContent = error.message;
@@ -197,7 +201,8 @@
                     }
 
                     let reservedOfferIdSet = new Set();
-                    if(userId){
+                    if(userId && userType === 'user'){
+                        console.log("hello");
                         const reservationsRes = await fetch(`http://localhost:3000/reservations/user/activeReservations`, {
                             method: "GET", 
                             credentials: "include"
@@ -214,8 +219,8 @@
                         cheapestPrice = (cheapestPrice > offer.price) || !cheapestPrice ? offer.price : cheapestPrice;
                         const formattedStorePrice = Number(offer.price).toLocaleString('en-IN');
                         const isReserved = Boolean(userId) && reservedOfferIdSet.has(offer.offer_id);
-
-                        const reservationActionHtml = !userId ? ''
+                        
+                        const reservationActionHtml = !userId || userType === 'shop' ? ''
                             : !isReserved ?
                                 `<button id="reserveBtn" type="button" class="btn-direction" onclick="reserve(${offer.offer_id}, this)">
                                     <i class="fa-solid fa-bookmark"></i> Reserve Here

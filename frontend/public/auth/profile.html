@@ -652,6 +652,8 @@
                                                 ${price ? `<div style="margin-top: 10px; font-weight: 700; color: #0f172a; font-size: 16px;">${price}</div>` : ''}
                                             </div>
                                             <div class="reservation-meta">
+                                                Reserved at: ${escapeHtml(reservation.offer.seller.store_name)}<br>
+                                                Phone: ${escapeHtml(reservation.offer.seller.phone)}<br>
                                                 Reservation Status: <strong class="reservation-status">${escapeHtml(reservation.status)}</strong>
                                                 <span class="reservation-actions">
                                                 ${reservation.status === "CONFIRMED" || reservation.status === "PENDING"
@@ -836,6 +838,8 @@
                                                 ${price ? `<div style="margin-top: 10px; font-weight: 700; color: #0f172a; font-size: 16px;">${price}</div>` : ''}
                                             </div>
                                             <div class="reservation-meta">
+                                                Reserved By: ${escapeHtml(reservation.user.name)}<br>
+                                                Phone: ${escapeHtml(reservation.user.phone)}<br>
                                                 Reservation Status: <strong class="reservation-status">${escapeHtml(reservation.status)}</strong>
                                             </div>
                                         </article>
