@@ -16,6 +16,12 @@ export class ReservationsController {
         return this.reservationsService.getReservationsByUserId(id);
     }
 
+    @Get('user/:id/activeReservations')
+    getActiveReservationsByUserId(@Param('id', ParseIntPipe) id: number) {
+        return this.reservationsService.getActiveReservationsByUserId(id);
+    }
+
+
     @Get('shop/:id')
     getReservationByShopId(@Param('id', ParseIntPipe) id: number) {
         return this.reservationsService.getReservationsByShopId(id);

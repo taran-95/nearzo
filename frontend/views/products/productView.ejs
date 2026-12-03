@@ -289,7 +289,7 @@
             async function cancelReservation(offerId, buttonEl) {
                 buttonEl.disabled = true;
                 try {
-                    const response = await fetch(`http://localhost:3000/reservations/cancel/${offerId}`, {method: "PATCH", credentials: "include"});
+                    const response = await fetch(`http://localhost:3000/reservations/cancel?offer=${offerId}`, {method: "PATCH", credentials: "include"});
 
                     if(!response.ok) {
                         const error = await response.json();
@@ -300,7 +300,7 @@
                 } catch (error) {
                     throw new Error(error.message);
                 } finally {
-                    buttonEl.disabled = true;
+                    buttonEl.disabled = false;
                 }
             }
 

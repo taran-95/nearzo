@@ -25,6 +25,17 @@ export class ReservationsService {
         });
     }
 
+    getActiveReservationsByUserId(id: number) {
+        return this.prisma.reservation.findMany({
+            where: {
+                userId: id,
+                status: {
+                    in: [ReservationStatus.CONFIRMED, ReservationStatus.PENDING]
+                }
+            }
+        });
+    }
+
     async getReservationsByShopId(id: number) {
         const offers = await this.prisma.offer.findMany({
             select: {
