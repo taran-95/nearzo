@@ -11,20 +11,23 @@ import { EditReservationDetailsDto } from './dtos/editReservationDetails.dto.js'
 export class ReservationsController {
     constructor(private readonly reservationsService: ReservationsService) {}
 
-    @Get('user/:id')
-    getReservationByUserId(@Param('id', ParseIntPipe) id: number) {
-        return this.reservationsService.getReservationsByUserId(id);
+    @UseGuards(SessionAuthGuard)
+    @Get('user')
+    getReservationByUserId(@Req() req: Request) {
+        return this.reservationsService.getReservationsByUserId(req.session.userId!);
     }
 
-    @Get('user/:id/activeReservations')
-    getActiveReservationsByUserId(@Param('id', ParseIntPipe) id: number) {
-        return this.reservationsService.getActiveReservationsByUserId(id);
+    @UseGuards(SessionAuthGuard)
+    @Get('user/activeReservations')
+    getActiveReservationsByUserId(@Req() req: Request) {
+        return this.reservationsService.getActiveReservationsByUserId(req.session.userId!);
     }
 
-
-    @Get('shop/:id')
-    getReservationByShopId(@Param('id', ParseIntPipe) id: number) {
-        return this.reservationsService.getReservationsByShopId(id);
+    @UseGuards(SessionAuthGuard, UserTypeGuard)
+    @UserTypes('shop')
+    @Get('shop')
+    getReservationByShopId(@Req() req: Request) {
+        return this.reservationsService.getReservationsByShopId(req.session.userId!);
     }
 
     @Get(':id')
@@ -41,14 +44,14 @@ export class ReservationsController {
 
     @UseGuards(SessionAuthGuard, UserTypeGuard)
     @UserTypes('user')
-    @Patch('edit/:id') 
+    @Patch(':id/edit') 
     editReservationDetails(@Param('id', ParseIntPipe) id: number, @Body() dto: EditReservationDetailsDto, @Req() req: Request) {
         return this.reservationsService.editReservationDetails(id, dto, req.session.userId!);
     }
 
     @UseGuards(SessionAuthGuard, UserTypeGuard)
     @UserTypes('user')
-    @Patch('cancel/:id')
+    @Patch(':id/cancel')
     cancelReservation(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
         //TODO shops can cancel
         return this.reservationsService.cancelReservation(id, req.session.userId!);
@@ -63,7 +66,7 @@ export class ReservationsController {
 
     @UseGuards(SessionAuthGuard, UserTypeGuard)
     @UserTypes('shop')
-    @Patch('complete/:id')
+    @Patch(':id/complete')
     completeReservation(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
         return this.reservationsService.completeReservation(id, req.session.userId!);
     }
