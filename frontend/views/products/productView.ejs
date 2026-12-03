@@ -198,7 +198,10 @@
 
                     let reservedOfferIdSet = new Set();
                     if(userId){
-                        const reservationsRes = await fetch(`http://localhost:3000/reservations/user/${userId}`);
+                        const reservationsRes = await fetch(`http://localhost:3000/reservations/user/activeReservations`, {
+                            method: "GET", 
+                            credentials: "include"
+                        });
                         if(!reservationsRes.ok) {
                             const error = await reservationsRes.json();
                             throw new Error(error.message);
