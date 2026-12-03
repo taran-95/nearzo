@@ -4,10 +4,11 @@ import { CreateReservationDto } from './dtos/createReservation.dto.js';
 import { ReservationStatus } from '../generated/prisma/enums.js';
 import { EditReservationDetailsDto } from './dtos/editReservationDetails.dto.js';
 import { Prisma } from '../generated/prisma/client.js';
+import { ProductsService } from '../products/products.service.js';
 
 @Injectable()
 export class ReservationsService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(private readonly prisma: PrismaService, private readonly productsService: ProductsService) {}
 
     async getReservationById(id: number) {
         const reservation = await this.prisma.reservation.findUnique({where: {id}});
@@ -23,6 +24,64 @@ export class ReservationsService {
                 userId: id
             }
         });
+    }
+
+    async getReservationsWithOfferAndProductDetailsByUserId(id: number) {
+        console.log("hi");
+        const reservations = await this.prisma.reservation.findMany({
+            where: {userId: id},
+            select: {
+                id: true,
+                offerId: true,
+                userId: true,
+                status: true,
+                created_at: true,
+                updated_at: true,
+                completed_at: true,
+
+                offer: {
+                    select: {
+                        productId: true,
+                        sellerId: true,
+                        price: true
+                    }
+                }
+            },
+            orderBy: [
+                {
+                    status: 'asc'
+                },
+                {
+                    created_at: 'desc'
+                }
+            ]
+        });
+
+        if(reservations.length === 0) {
+            console.log("No reservations found for user with ID:", id);
+            return {message: "No reservations found"};
+        }
+        console.log("\n\nreservations raw: ",reservations);
+
+        const productIds = [
+            ...new Set(reservations.map(reservation => reservation.offer.productId))
+        ];
+
+        const products = await this.productsService.getProductsByIds(productIds);
+
+        console.log("\n\nproducts fetched: ", products);
+
+        const productMap = new Map(
+            products.map(product => [product.id, product])
+        );
+
+        return reservations.map(reservation => ({
+            ...reservation,
+            offer: {
+                ...reservation.offer,
+                product: productMap.get(reservation.offer.productId)
+            }
+        }));
     }
 
     getActiveReservationsByUserId(id: number) {
@@ -58,6 +117,81 @@ export class ReservationsService {
                 }
             }
         });
+    }
+
+    async getReservationsWithOfferAndProductDetailsByShopId(id: number) {
+        const offers = await this.prisma.offer.findMany({
+            select: {
+                id: true
+            },
+            where: {
+                sellerId: id
+            }
+        });
+
+        const offerIds = offers.map((offer) => offer.id);
+        if(!offerIds.length) {
+            return [];
+        }
+
+        const reservations = await this.prisma.reservation.findMany({
+            where: {
+                offerId: {
+                    in: offerIds
+                }
+            },
+            select: {
+                id: true,
+                offerId: true,
+                userId: true,
+                status: true,
+                created_at: true,
+                updated_at: true,
+                completed_at: true,
+
+                offer: {
+                    select: {
+                        productId: true,
+                        sellerId: true,
+                        price: true
+                    }
+                }
+            },
+            orderBy: [
+                {
+                    status: 'asc'
+                },
+                {
+                    created_at: 'desc'
+                }
+            ]
+        });
+
+        if(reservations.length === 0) {
+            console.log("No reservations made for shop with ID:", id);
+            return {message: "No reservations made"};
+        }
+        console.log("\n\nreservations raw: ",reservations);
+
+        const productIds = [
+            ...new Set(reservations.map(reservation => reservation.offer.productId))
+        ];
+
+        const products = await this.productsService.getProductsByIds(productIds);
+
+        console.log("\n\nproducts fetched: ", products);
+
+        const productMap = new Map(
+            products.map(product => [product.id, product])
+        );
+
+        return reservations.map(reservation => ({
+            ...reservation,
+            offer: {
+                ...reservation.offer,
+                product: productMap.get(reservation.offer.productId)
+            }
+        }));
     }
 
     async createReservation(dto: CreateReservationDto, userId: number) {

@@ -69,6 +69,10 @@ export class ProductsService {
     }
 
     async getProductsByIds(ids: number[]) {
+        if(ids.length === 0) {
+            return [];
+        }
+
         const customProducts = await this.prisma.product.findMany({
             where: {
                 id: {

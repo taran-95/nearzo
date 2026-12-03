@@ -13,8 +13,14 @@ export class ReservationsController {
 
     @UseGuards(SessionAuthGuard)
     @Get('user')
-    getReservationByUserId(@Req() req: Request) {
+    getReservationsByUserId(@Req() req: Request) {
         return this.reservationsService.getReservationsByUserId(req.session.userId!);
+    }
+
+    @UseGuards(SessionAuthGuard)
+    @Get('user/dashboard')
+    getReservationsWithOfferAndProductDetailsByUserId(@Req() req: Request) {
+        return this.reservationsService.getReservationsWithOfferAndProductDetailsByUserId(req.session.userId!);
     }
 
     @UseGuards(SessionAuthGuard)
@@ -26,8 +32,15 @@ export class ReservationsController {
     @UseGuards(SessionAuthGuard, UserTypeGuard)
     @UserTypes('shop')
     @Get('shop')
-    getReservationByShopId(@Req() req: Request) {
+    getReservationsByShopId(@Req() req: Request) {
         return this.reservationsService.getReservationsByShopId(req.session.userId!);
+    }
+
+    @UseGuards(SessionAuthGuard, UserTypeGuard)
+    @UserTypes('shop')
+    @Get('shop/dashboard')
+    getReservationsWithOfferAndProductDetailsByShopId(@Req() req: Request) {
+        return this.reservationsService.getReservationsWithOfferAndProductDetailsByShopId(req.session.userId!);
     }
 
     @Get(':id')
