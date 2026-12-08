@@ -76,8 +76,10 @@
                             <%= productData.description || 'No description provided.' %>
                         </p>
                     </div>
+                    <br>
                     <div class="error" id="error-div"></div>
-                    <!-- Stores Carrying This Product -->
+                    <br>
+
                     <div class="product-view-stores-section">
                         <div class="product-view-stores-header">
                             <h3 class="product-view-stores-title">
@@ -113,6 +115,12 @@
         <script>
             const API_BASE = 'http://localhost:3000';
 
+            const LOCATION_KEY = "user_location";
+            const CACHE_DURATION = 3 * 60 * 1000;
+
+            const radiusInput = document.getElementById('radiusInput');
+            const updateRadiusBtn = document.getElementById('updateRadiusBtn');
+
             const productId = Number(document.getElementById('productCard').dataset.productid);
             const storeCountBadgeDiv = document.getElementById('viewStoresCountBadge');
             const cheapestPriceDiv = document.getElementById('viewProductPrice');
@@ -120,7 +128,8 @@
             const errorDiv = document.getElementById('error-div');
             const viewStockBadge = document.getElementById('viewStockBadge');
 
-            const userId = null;
+            let userId = null;
+            let userType = null;
 
             //TODO: offer btns for buisness users
             async function loadUser() {
@@ -135,7 +144,10 @@
                     }
 
                     const user = await authResponse.json();
+                    userId = user.user.id;
+
                     if(user.userType === 'shop') {
+                        userType = 'shop';
                         const offerResponse = await fetch(`http://localhost:3000/offers/seller_product?seller=${user.user.id}&product=${productId}`);
                         
                         if(!offerResponse.ok) {
@@ -160,6 +172,8 @@
                             </a>
                             `;    
                         }
+                    } else {
+                        userType = 'user';
                     }
                 } catch (error) {
                     errorDiv.textContent = error.message;
@@ -371,8 +385,17 @@
                     );
                 }
             }
+
+            updateRadiusBtn.addEventListener("click", (e) => {
+                e.preventDefault();
+                loadStores(radiusInput.value);
+            });
+
+            console.log("1");
             loadUser();
+            console.log("2");
             loadStores();
+            console.log("3");
         </script>
     </body>
 </html>

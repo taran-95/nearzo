@@ -5,7 +5,7 @@ const fs = require('fs');
 const app = express();
 const PORT = 5173;
 
-// EJS templates
+//////////////////////////////// EJS templates
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
