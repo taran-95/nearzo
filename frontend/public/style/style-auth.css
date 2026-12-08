@@ -6,7 +6,9 @@
     height: 60px;
     margin: -60px auto 20px;
     background: white;
-    border-radius: 15px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -36,12 +38,21 @@
 .input input {
     width: 100%;
     height: 50px;
-    border: none;
+    border: 1.5px solid transparent;
     outline: none;
     background: #eef1f4;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     padding: 0 45px;
+    font-family: 'Inter', sans-serif;
     font-size: 14px;
+    color: #202223;
+    transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.input input:focus {
+    background: #ffffff;
+    border-color: #000000;
+    box-shadow: var(--focus-ring);
 }
 
 .input i {
@@ -72,13 +83,15 @@
     width: 100%;
     height: 50px;
     border: none;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     background: #000000;
     color: white;
-    font-size: 16px;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
     cursor: pointer;
     margin-top: 10px;
-    transition: background-color 0.2s ease;
+    transition: background-color 0.16s ease;
 }
 
 .btn:hover {
@@ -98,67 +111,73 @@
     padding: 14px;
     text-decoration: none;
     background: #fff;
-    border: 1px solid #ccc;
-    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
     color: #222;
-    font-weight: bold;
+    font-weight: 600;
     text-align: center;
-    transition: 0.3s;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
 }
 
 .login-btn:hover {
-    background: #f2f2f2;
+    background: #f6f6f7;
+    border-color: #000000;
 }
 
-/* LOGIN PAGE*/
+
 .login-box {
-    width: 360px;
-    margin: 100px auto;
-    padding: 35px;
-    background: rgba(255, 255, 255, 0.92);
-    border-radius: 20px;
+    width: 380px;
+    margin: 96px auto;
+    padding: 36px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
     backdrop-filter: blur(12px);
     text-align: center;
-    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.18);
+    box-shadow: var(--shadow-lg);
     position: relative;
     z-index: 1;
 }
 
 .login-box h1 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 26px;
-    color: #0f172a;
-    font-weight: 700;
+    color: #000000;
+    font-weight: 800;
 }
 
-/*USER REGISTRATION PAGE*/
+
 .register-box {
-    width: 380px;
+    width: 400px;
     margin: 80px auto;
-    padding: 35px;
-    background: rgba(255, 255, 255, 0.92);
-    border-radius: 20px;
+    padding: 36px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
     backdrop-filter: blur(12px);
     text-align: center;
-    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.18);
+    box-shadow: var(--shadow-lg);
     position: relative;
     z-index: 1;
 }
 
 .register-box h2 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 26px;
-    color: #0f172a;
-    font-weight: 700;
+    color: #000000;
+    font-weight: 800;
 }
 
-/* BUSINESS REGISTRATION PAGE */
+
 .business-register-box {
     width: 960px;
     max-width: calc(100% - 40px);
     margin: 70px auto 60px;
-    padding: 35px 40px 40px;
-    background: rgba(255, 255, 255, 0.94);
-    border-radius: 20px;
-    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.18);
+    padding: 36px 40px 40px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
     position: relative;
     z-index: 1;
     box-sizing: border-box;
@@ -170,12 +189,13 @@
     margin: -65px auto 20px;
     background: #ffffff;
     color: #000000;
-    border-radius: 15px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
     display: flex;
     justify-content: center;
     align-items: center;
     font-size: 22px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--shadow-sm);
 }
 
 .business-register-box h2 {
@@ -194,7 +214,7 @@
     line-height: 21px;
 }
 
-/* Two-column side-by-side grid */
+
 .form-sections-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -207,8 +227,8 @@
     width: 100%;
     padding: 22px;
     background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
 }
 
 .form-section h3 {
@@ -243,8 +263,8 @@
     border: 1px solid transparent;
     outline: none;
     background: #eef1f4;
-    border-radius: 10px;
-    font-family: Arial, sans-serif;
+    border-radius: var(--radius-sm);
+    font-family: 'Inter', sans-serif;
     font-size: 14px;
     color: #333;
     transition: 0.2s;
@@ -291,9 +311,9 @@
     border: 1px solid transparent;
     outline: none;
     background: #eef1f4;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     resize: vertical;
-    font-family: Arial, sans-serif;
+    font-family: 'Inter', sans-serif;
     font-size: 14px;
     color: #333;
     transition: 0.2s;
@@ -428,7 +448,7 @@
 
 .business-register-btn:hover {
     background: #202223;
-    
+
 }
 
 .business-register-box .login-text {
@@ -460,7 +480,7 @@
     border-color: #bbb;
 }
 
-/* AUTH RESPONSIVE RULES*/
+
 @media (max-width: 850px) {
     .form-sections-grid {
         grid-template-columns: 1fr;

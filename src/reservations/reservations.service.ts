@@ -6,9 +6,36 @@ import { EditReservationDetailsDto } from './dtos/editReservationDetails.dto.js'
 import { Prisma } from '../generated/prisma/client.js';
 import { ProductsService } from '../products/products.service.js';
 
+const RESERVATION_HOLD_MS = 48 * 60 * 60 * 1000; // 48 hours (2 days)
+
 @Injectable()
 export class ReservationsService {
     constructor(private readonly prisma: PrismaService, private readonly productsService: ProductsService) {}
+
+    private async expireStaleReservations() {
+        const cutoff = new Date(Date.now() - RESERVATION_HOLD_MS);
+        await this.prisma.reservation.updateMany({
+            where: {
+                status: {
+                    in: [ReservationStatus.CONFIRMED, ReservationStatus.PENDING]
+                },
+                created_at: {
+                    lt: cutoff
+                }
+            },
+            data: {
+                status: ReservationStatus.CANCELLED
+            }
+        });
+    }
+
+    private withHoldExpiry<T extends { created_at: Date }>(reservation: T) {
+        return {
+            ...reservation,
+            holdHours: 48,
+            expiresAt: new Date(reservation.created_at.getTime() + RESERVATION_HOLD_MS)
+        };
+    }
 
     async getReservationById(id: number) {
         const reservation = await this.prisma.reservation.findUnique({where: {id}});
@@ -27,13 +54,14 @@ export class ReservationsService {
     }
 
     async getReservationsWithOfferAndProductDetailsByUserId(id: number) {
-        console.log("hi");
+        await this.expireStaleReservations();
         const reservations = await this.prisma.reservation.findMany({
             where: {userId: id},
             select: {
                 id: true,
                 offerId: true,
                 userId: true,
+                quantity: true,
                 status: true,
                 created_at: true,
                 updated_at: true,
@@ -73,10 +101,8 @@ export class ReservationsService {
         });
 
         if(reservations.length === 0) {
-            console.log("No reservations found for user with ID:", id);
-            return {message: "No reservations found"};
+            return [];
         }
-        console.log("\n\nreservations raw: ",reservations);
 
         const productIds = [
             ...new Set(reservations.map(reservation => reservation.offer.productId))
@@ -84,14 +110,12 @@ export class ReservationsService {
 
         const products = await this.productsService.getProductsByIds(productIds);
 
-        console.log("\n\nproducts fetched: ", products);
-
         const productMap = new Map(
             products.map(product => [product.id, product])
         );
 
         return reservations.map(reservation => ({
-            ...reservation,
+            ...this.withHoldExpiry(reservation),
             offer: {
                 ...reservation.offer,
                 product: productMap.get(reservation.offer.productId)
@@ -99,8 +123,9 @@ export class ReservationsService {
         }));
     }
 
-    getActiveReservationsByUserId(id: number) {
-        return this.prisma.reservation.findMany({
+    async getActiveReservationsByUserId(id: number) {
+        await this.expireStaleReservations();
+        const reservations = await this.prisma.reservation.findMany({
             where: {
                 userId: id,
                 status: {
@@ -108,6 +133,7 @@ export class ReservationsService {
                 }
             }
         });
+        return reservations.map(r => this.withHoldExpiry(r));
     }
 
     async getReservationsByShopId(id: number) {
@@ -135,6 +161,7 @@ export class ReservationsService {
     }
 
     async getReservationsWithOfferAndProductDetailsByShopId(id: number) {
+        await this.expireStaleReservations();
         const offers = await this.prisma.offer.findMany({
             select: {
                 id: true
@@ -159,6 +186,7 @@ export class ReservationsService {
                 id: true,
                 offerId: true,
                 userId: true,
+                quantity: true,
                 status: true,
                 created_at: true,
                 updated_at: true,
@@ -198,10 +226,8 @@ export class ReservationsService {
         });
 
         if(reservations.length === 0) {
-            console.log("No reservations made for shop with ID:", id);
-            return {message: "No reservations made"};
+            return [];
         }
-        console.log("\n\nreservations raw: ",reservations);
 
         const productIds = [
             ...new Set(reservations.map(reservation => reservation.offer.productId))
@@ -209,14 +235,12 @@ export class ReservationsService {
 
         const products = await this.productsService.getProductsByIds(productIds);
 
-        console.log("\n\nproducts fetched: ", products);
-
         const productMap = new Map(
             products.map(product => [product.id, product])
         );
 
         return reservations.map(reservation => ({
-            ...reservation,
+            ...this.withHoldExpiry(reservation),
             offer: {
                 ...reservation.offer,
                 product: productMap.get(reservation.offer.productId)
@@ -225,8 +249,9 @@ export class ReservationsService {
     }
 
     async createReservation(dto: CreateReservationDto, userId: number) {
+        await this.expireStaleReservations();
         try {
-            return await this.prisma.reservation.create({
+            const reservation = await this.prisma.reservation.create({
                 data: {
                     offerId: dto.offerId,
                     userId: userId,
@@ -234,13 +259,13 @@ export class ReservationsService {
                     status: ReservationStatus.CONFIRMED
                 }
             });
+            return this.withHoldExpiry(reservation);
         } catch (error) {
             if(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
                 throw new ConflictException("You already have a reservation for this offer");
             }
             throw error;
         }
-        //TODO send a notification to shop
     }
 
     async editReservationDetails(id: number, dto: EditReservationDetailsDto, userId: number) {
@@ -268,7 +293,6 @@ export class ReservationsService {
     }
 
     async cancelReservation(id: number, userId: number) {
-        //TODO: maybe, add cancel option for shop users too
         try {
             return await this.prisma.reservation.update({
                 where: {
@@ -309,27 +333,51 @@ export class ReservationsService {
         }
     }
 
-    async completeReservation(id: number, userId: number) {
-        try {
-            return await this.prisma.reservation.update({
-                where: {
-                    id: id,
-                    userId: userId,
-                    status: {
-                        in: [ReservationStatus.CONFIRMED, ReservationStatus.PENDING]
-                    }
+    async completeReservation(id: number, shopId: number) {
+        const result = await this.prisma.reservation.updateMany({
+            where: {
+                id,
+                offer: {
+                    sellerId: shopId
                 },
-                data: {
-                    status: ReservationStatus.COMPLETED,
-                    completed_at: new Date()
+                status: {
+                    in: [ReservationStatus.CONFIRMED, ReservationStatus.PENDING]
                 }
-            });
-        } catch (error) {
-            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
-                throw new NotFoundException('Reservation not found');
+            },
+            data: {
+                status: ReservationStatus.COMPLETED,
+                completed_at: new Date()
             }
-            throw error;
+        });
+
+        if (result.count === 0) {
+            throw new NotFoundException('Reservation not found');
         }
+
+        return this.prisma.reservation.findUnique({ where: { id } });
+    }
+
+    async cancelReservationByShop(id: number, shopId: number) {
+        const result = await this.prisma.reservation.updateMany({
+            where: {
+                id,
+                offer: {
+                    sellerId: shopId
+                },
+                status: {
+                    in: [ReservationStatus.CONFIRMED, ReservationStatus.PENDING]
+                }
+            },
+            data: {
+                status: ReservationStatus.CANCELLED
+            }
+        });
+
+        if (result.count === 0) {
+            throw new NotFoundException('Reservation not found');
+        }
+
+        return this.prisma.reservation.findUnique({ where: { id } });
     }
 
     async deleteReservation(id: number, userId: number) {

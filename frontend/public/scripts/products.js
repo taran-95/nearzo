@@ -20,13 +20,11 @@ function escapeHtml(str) {
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
-}
-
-// Convert uploaded backend products to unified catalog items with exactly 2 nearby stores
+}
 function adaptBackendProduct(bp) {
     const rawPrice = Number(bp.price) || 0;
     const storeName = bp.store_name || 'Verified Local Partner';
-    const storeLocation = bp.store_location || (bp.distance_km ? `${Number(bp.distance_km).toFixed(1)} km away` : '0.8 km away');
+    const storeLocation = bp.store_location || 'Neighborhood Market';
     const imgUrl = getProductImageUrl(bp);
 
     return {
@@ -65,21 +63,13 @@ function adaptBackendProduct(bp) {
             }
         ]
     };
-}
-
-
-
-
-
-// Action button handlers: clickable buttons with NO popup message
+}
 function handleReserveClick(event) {
-    if (event) event.stopPropagation();
-    // Clickable button with no popup message
+    if (event) event.stopPropagation();
 }
 
 function handleDirectionClick(event) {
-    if (event) event.stopPropagation();
-    // Clickable button with no popup message
+    if (event) event.stopPropagation();
 }
 
 

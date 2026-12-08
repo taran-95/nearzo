@@ -64,7 +64,6 @@ export class ProductsService {
         );
         
         const products = [...customProducts, ...updatedRecords];
-        //console.log(products);
         return products;
     }
 
@@ -131,7 +130,6 @@ export class ProductsService {
         );
         
         const products = [...customProducts, ...updatedRecords];
-        //console.log(products);
         return products;
     }
 
@@ -245,10 +243,25 @@ export class ProductsService {
         return {product, productImages};
     }
 
-    ///TODO: Refactor
+    private async safeCacheGet(key: string) {
+        try {
+            return await this.cache.get(key);
+        } catch {
+            return undefined;
+        }
+    }
+
+    private async safeCacheSet(key: string, value: unknown, ttlMs: number) {
+        try {
+            await this.cache.set(key, value, ttlMs);
+        } catch {
+            // Ignore transient cache write errors
+        }
+    }
+
     async callApi(identifier: string, sourceProvider: ProductSource = ProductSource.UPC_DEV) {
         const key = `productIdentifier:${identifier}`;
-        const cached = await this.cache.get(key);
+        const cached = await this.safeCacheGet(key);
         if (cached) {
             console.log(`cached response identifier: ${identifier}`);
             return cached;
@@ -258,7 +271,7 @@ export class ProductsService {
             try {
                 console.log("upcdev");
                 const product = await this.callUpcDevApi(identifier);
-                await this.cache.set(key, product, 3_600_000);
+                await this.safeCacheSet(key, product, 3_600_000);
                 return product;
             } catch (error) {
                 console.error(error);
@@ -266,7 +279,7 @@ export class ProductsService {
                     try {
                         console.log("openfoodfacts");
                         const product = await this.callOpenFoodFactApi(identifier);
-                        await this.cache.set(key, product, 3_600_000);
+                        await this.safeCacheSet(key, product, 3_600_000);
                         return product;
                     } catch (error) {
                         console.error(error);
@@ -274,7 +287,7 @@ export class ProductsService {
                             try {
                                 console.log("upcitemdb");
                                 const product = await this.callUpcItemDbApi(identifier);
-                                await this.cache.set(key, product, 3_600_000);
+                                await this.safeCacheSet(key, product, 3_600_000);
                                 return product;
                             } catch (error) {
                                 console.error(error);
@@ -288,7 +301,7 @@ export class ProductsService {
             try {
                 console.log("openfoodfacts");
                 const product = await this.callOpenFoodFactApi(identifier);
-                await this.cache.set(key, product, 3_600_000);
+                await this.safeCacheSet(key, product, 3_600_000);
                 return product;
             } catch (error) {
                 console.error(error);
@@ -296,7 +309,7 @@ export class ProductsService {
                     try {
                         console.log("upcdev");
                         const product = await this.callUpcDevApi(identifier);
-                        await this.cache.set(key, product, 3_600_000);
+                        await this.safeCacheSet(key, product, 3_600_000);
                         return product;
                     } catch (error) {
                         console.error(error);
@@ -304,7 +317,7 @@ export class ProductsService {
                             try {
                                 console.log("upcitemdb");
                                 const product = await this.callUpcItemDbApi(identifier);
-                                await this.cache.set(key, product, 3_600_000);
+                                await this.safeCacheSet(key, product, 3_600_000);
                                 return product;
                             } catch (error) {
                                 console.error(error);
@@ -319,7 +332,7 @@ export class ProductsService {
                 try {
                     console.log("upcitemdb");
                     const product = await this.callUpcItemDbApi(identifier);
-                    await this.cache.set(key, product, 3_600_000);
+                    await this.safeCacheSet(key, product, 3_600_000);
                     return product;
                 } catch (error) {
                     console.error(error);
@@ -327,7 +340,7 @@ export class ProductsService {
                         try {
                             console.log("upcdev");
                             const product = await this.callUpcDevApi(identifier);
-                            await this.cache.set(key, product, 3_600_000);
+                            await this.safeCacheSet(key, product, 3_600_000);
                             return product;
                         } catch (error) {
                             console.error(error);
@@ -335,7 +348,7 @@ export class ProductsService {
                                 try {
                                     console.log("openfoodfacts");
                                     const product = await this.callOpenFoodFactApi(identifier);
-                                    await this.cache.set(key, product, 3_600_000);
+                                    await this.safeCacheSet(key, product, 3_600_000);
                                     return product;
                                 } catch (error) {
                                     console.error(error);
@@ -357,7 +370,6 @@ export class ProductsService {
             }
         });
 
-        ///TODO: Change order perhaps
         this.updateApiUsage(ProductSource.UPC_DEV, response.headers);
 
         if(!response.ok) {
@@ -383,7 +395,6 @@ export class ProductsService {
             },
         });
         
-        ///TODO: Change order perhaps
         this.updateApiUsage(ProductSource.UPCITEMDB, response.headers);
         
         if(!response.ok) {
@@ -414,7 +425,6 @@ export class ProductsService {
             }
         });
 
-        ///TODO: Change order perhaps
         this.updateApiUsage(ProductSource.UPC_DEV, response.headers);
 
         if(!response.ok) {

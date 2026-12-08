@@ -142,7 +142,10 @@ email: true
     }
 
     async search(query: string) {
-        const tokens = query
+        const trimmed = (query ?? '').trim();
+        if (!trimmed) return [];
+
+        const tokens = trimmed
             .toLowerCase()
             .replace(/[^\p{L}\p{N}]+/gu, ' ')
             .trim()
@@ -151,28 +154,43 @@ email: true
 
         if (tokens.length === 0) return [];
 
-        // "creamy pea" -> "creamy & pea:*"
         const tsquery = tokens
             .map((t, i) => (i === tokens.length - 1 ? `${t}:*` : t))
             .join(' & ');
 
-        // 1. Best-ranked offer per product
+        const likePattern = `%${trimmed}%`;
+
         const rows = await this.prisma.$queryRaw<{ id: number; rank: number }[]>`
-            SELECT "productId" AS id,
-                MAX(ts_rank(search_vector, to_tsquery('english', ${tsquery}))) AS rank
-            FROM "Offer"
-            WHERE search_vector @@ to_tsquery('english', ${tsquery})
-            GROUP BY "productId"
-            ORDER BY rank DESC
+            SELECT p.id AS id,
+                MAX(
+                    CASE WHEN o.search_vector @@ to_tsquery('english', ${tsquery})
+                        THEN ts_rank(o.search_vector, to_tsquery('english', ${tsquery})) + 1
+                        ELSE 0
+                    END
+                    + CASE WHEN cp.name ILIKE ${likePattern} THEN 2 ELSE 0 END
+                    + CASE WHEN ip.gtin ILIKE ${likePattern} THEN 2 ELSE 0 END
+                    + CASE WHEN s.store_name ILIKE ${likePattern} THEN 1.5 ELSE 0 END
+                    + CASE WHEN cp.description ILIKE ${likePattern} THEN 0.5 ELSE 0 END
+                ) AS rank
+            FROM "Product" p
+            LEFT JOIN "CustomProduct" cp ON cp."productId" = p.id
+            LEFT JOIN "IdentifiedProduct" ip ON ip."productId" = p.id
+            LEFT JOIN "Offer" o ON o."productId" = p.id
+            LEFT JOIN "Shop" s ON s.id = o."sellerId"
+            WHERE o.search_vector @@ to_tsquery('english', ${tsquery})
+               OR cp.name ILIKE ${likePattern}
+               OR cp.description ILIKE ${likePattern}
+               OR s.store_name ILIKE ${likePattern}
+               OR ip.gtin ILIKE ${likePattern}
+            GROUP BY p.id
+            ORDER BY rank DESC, p.id DESC
             LIMIT 10
         `;
 
         if (rows.length === 0) return [];
 
-        // 2. Load the products with the regular client
         const products = await this.productsService.getProductsByIds(rows.map((r) => r.id));
 
-        // 3. `IN` doesn't preserve order, so restore the ranking
         const byId = new Map(products.map((p) => [p.id, p]));
         return rows.map((r) => byId.get(r.id)).filter((p) => p !== undefined);
     }

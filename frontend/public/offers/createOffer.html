@@ -4,161 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Create Offer — NearZo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="/style/style-home.css">
-    <style>
-        .offer-page {
-            max-width: 500px;
-            margin: 48px auto;
-            padding: 0 20px;
-            font-family: 'Inter', sans-serif;
-        }
-
-        .offer-back-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 13.5px;
-            color: #5c5f62;
-            text-decoration: none;
-            margin-bottom: 20px;
-            font-weight: 500;
-        }
-
-        .offer-back-link:hover {
-            color: #000000;
-        }
-
-        .offer-card {
-            background: #ffffff;
-            border: 1px solid #e1e3e5;
-            border-radius: 14px;
-            padding: 28px;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
-        }
-
-        .offer-title {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 22px;
-            font-weight: 800;
-            color: #000000;
-            margin: 0 0 4px 0;
-        }
-
-        .offer-subtitle {
-            font-size: 14px;
-            color: #64748b;
-            margin: 0 0 22px 0;
-        }
-
-        .offer-alert {
-            display: none;
-            padding: 10px 14px;
-            border-radius: 8px;
-            font-size: 13.5px;
-            margin-bottom: 18px;
-        }
-
-        .offer-alert.error {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: #fef2f2;
-            color: #b91c1c;
-            border: 1px solid #fecaca;
-        }
-
-        .offer-alert.success {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: #f0fdf4;
-            color: #15803d;
-            border: 1px solid #bbf7d0;
-        }
-
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            color: #202223;
-            margin-bottom: 6px;
-        }
-
-        .form-group input {
-            width: 100%;
-            height: 42px;
-            border: 1.5px solid #d2d5d8;
-            border-radius: 8px;
-            padding: 0 14px;
-            font-size: 14.5px;
-            font-family: 'Inter', sans-serif;
-            color: #202223;
-            background: #ffffff;
-            outline: none;
-            box-sizing: border-box;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .form-group input:focus {
-            border-color: #000000;
-            box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08);
-        }
-
-        .form-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-top: 24px;
-        }
-
-        .btn-submit {
-            flex: 1;
-            height: 42px;
-            background: #000000;
-            color: #ffffff;
-            border: none;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            font-family: 'Inter', sans-serif;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            transition: background 0.15s ease;
-        }
-
-        .btn-submit:hover {
-            background: #202223;
-        }
-
-        .btn-cancel {
-            height: 42px;
-            padding: 0 18px;
-            border: 1px solid #d2d5d8;
-            background: #ffffff;
-            color: #5c5f62;
-            border-radius: 8px;
-            font-size: 13.5px;
-            font-weight: 500;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .btn-cancel:hover {
-            background: #f6f6f7;
-            color: #000000;
-        }
-    </style>
 </head>
 
 <body>
@@ -170,38 +20,50 @@
         requireUserTypeShop();
     </script>
 
-    <main class="offer-page">
-        <a href="/auth/profile" class="offer-back-link">
-            <i class="fa-solid fa-arrow-left"></i> Back to Profile
-        </a>
+    <main class="offer-page-container">
+        <div class="offer-breadcrumb">
+            <a href="/productList" id="offerBackLink" class="offer-back-link">
+                <i class="fa-solid fa-arrow-left"></i> <span id="offerBackLabel">Back to Product</span>
+            </a>
+            <span class="crumb-separator">/</span>
+            <span class="crumb-current">Create Offer</span>
+        </div>
 
-        <div class="offer-card">
-            <h1 class="offer-title">Create Offer</h1>
-            <p class="offer-subtitle" id="productNameSub">Setting offer details</p>
+        <div class="offer-form-card">
+            <span class="offer-card-tag">
+                <i class="fa-solid fa-store"></i> Store Inventory
+            </span>
+            <h1 class="offer-card-title">Create Offer</h1>
+            <p class="offer-card-sub" id="productNameSub">Set your shelf price, stock count, and search keywords for local shoppers.</p>
 
-            <div class="offer-alert" id="error-div"></div>
+            <div class="offer-alert" id="error-div" role="alert"></div>
 
-            <form id="createOfferForm" method="POST">
-                <div class="form-group">
-                    <label for="productPrice">Price (₹)</label>
-                    <input type="number" id="productPrice" placeholder="Enter shelf price (e.g. 799)" min="1" step="any" required>
+            <form id="createOfferForm" class="offer-form" method="POST">
+                <div class="offer-field-group">
+                    <label for="productPrice">Price <span class="required-star">*</span></label>
+                    <div class="input-with-currency">
+                        <span class="currency-symbol">₹</span>
+                        <input type="number" id="productPrice" placeholder="Enter shelf price (e.g. 799)" min="1" step="any" required>
+                    </div>
                 </div>
 
-                <div class="form-group">
-                    <label for="productQuantity">Quantity</label>
+                <div class="offer-field-group">
+                    <label for="productQuantity">Available Quantity <span class="required-star">*</span></label>
                     <input type="number" id="productQuantity" placeholder="Available units in store" min="0" required>
+                    <span class="field-hint">Customers can reserve items while units remain in stock.</span>
                 </div>
 
-                <div class="form-group">
-                    <label for="searchKeywords">Keywords</label>
-                    <input type="text" id="searchKeywords" placeholder="Keywords (e.g. mobile, electronics)" required>
+                <div class="offer-field-group">
+                    <label for="searchKeywords">Search Keywords <span class="required-star">*</span></label>
+                    <input type="text" id="searchKeywords" placeholder="e.g. mobile, electronics, usb-c" required>
+                    <span class="field-hint">Separate keywords with commas so nearby customers can find your listing.</span>
                 </div>
 
-                <div class="form-actions">
-                    <button type="submit" class="btn-submit" id="btnSubmitOffer">
+                <div class="offer-buttons-row">
+                    <button type="submit" class="btn-offer-submit" id="btnSubmitOffer">
                         <i class="fa-solid fa-check"></i> Create Offer
                     </button>
-                    <a href="/auth/profile" class="btn-cancel">Cancel</a>
+                    <a href="/productList" id="offerCancelLink" class="btn-offer-cancel">Cancel</a>
                 </div>
             </form>
         </div>
@@ -215,6 +77,16 @@
             window.location.href = '/products/uploadProductTypeSelectMenu';
         }
 
+        const cameFromProfile = document.referrer && new URL(document.referrer).pathname.startsWith('/auth/profile');
+        const backTarget = cameFromProfile ? '/auth/profile' : `/productListing/${productId}`;
+        const backText = cameFromProfile ? 'Back to Profile' : 'Back to Product';
+        const backLinkEl = document.getElementById('offerBackLink');
+        const backLabelEl = document.getElementById('offerBackLabel');
+        const cancelLinkEl = document.getElementById('offerCancelLink');
+        if (backLinkEl) backLinkEl.href = backTarget;
+        if (backLabelEl) backLabelEl.textContent = backText;
+        if (cancelLinkEl) cancelLinkEl.href = backTarget;
+
         document.addEventListener("DOMContentLoaded", async () => {
             const form = document.getElementById("createOfferForm");
             const errorDiv = document.getElementById("error-div");
@@ -227,7 +99,7 @@
                     const data = await res.json();
                     const prod = data.customProduct || data.identifiedProduct || {};
                     if (prod.name) {
-                        productNameSub.textContent = "For: " + prod.name;
+                        productNameSub.textContent = "Listing offer for: " + prod.name;
                     }
                 }
             } catch (_) {}

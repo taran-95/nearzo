@@ -4,382 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Profile — NearZo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="/style/style-home.css">
-
-    <style>
-        .profile-page {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 40px 24px 80px;
-            font-family: 'Inter', sans-serif;
-            min-height: calc(100vh - 80px);
-        }
-
-        .profile-header-section {
-            margin-bottom: 32px;
-        }
-
-        .profile-header-section .tagline {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 13.5px;
-            font-weight: 700;
-            color: #000000;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            margin-bottom: 8px;
-        }
-
-        .profile-header-section h1 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 34px;
-            font-weight: 800;
-            color: #0f172a;
-            letter-spacing: -0.5px;
-            margin: 0;
-        }
-
-        .profile-header-section p {
-            color: #64748b;
-            font-size: 15.5px;
-            margin-top: 6px;
-        }
-
-        .profile-status-box {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 20px;
-            padding: 40px;
-            text-align: center;
-            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
-            margin-bottom: 30px;
-        }
-
-        .profile-status-box.loading-state {
-            color: #475569;
-            font-size: 16px;
-            font-weight: 500;
-        }
-
-        .profile-status-box.loading-state i {
-            font-size: 28px;
-            color: #000000;
-            margin-bottom: 12px;
-            display: block;
-        }
-
-        .profile-alert-msg {
-            display: none;
-            padding: 14px 20px;
-            border-radius: 12px;
-            font-size: 14px;
-            font-weight: 500;
-            margin-bottom: 24px;
-            line-height: 1.5;
-        }
-
-        .profile-alert-msg.error {
-            display: block;
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            color: #b91c1c;
-        }
-
-        .profile-alert-msg.success {
-            display: block;
-            background: #f0fdf4;
-            border: 1px solid #bbf7d0;
-            color: #15803d;
-        }
-
-        .profile-card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 20px;
-            padding: 36px;
-            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
-            margin-bottom: 40px;
-        }
-
-        .profile-card-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-bottom: 28px;
-            border-bottom: 1px solid #f1f5f9;
-            margin-bottom: 28px;
-            flex-wrap: wrap;
-            gap: 20px;
-        }
-
-        .profile-user-summary {
-            display: flex;
-            align-items: center;
-            gap: 18px;
-        }
-
-        .profile-avatar {
-            width: 64px;
-            height: 64px;
-            border-radius: 50%;
-            background: #000000;
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-        }
-
-        .profile-user-title h2 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 22px;
-            font-weight: 800;
-            color: #0f172a;
-            margin: 0 0 6px 0;
-        }
-
-        .profile-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            background: #f1f5f9;
-            color: #475569;
-        }
-
-        .profile-badge.shop {
-            background: #f1f8f5;
-            color: #008060;
-            border: 1px solid #b8e2d4;
-        }
-
-        .profile-btn-group {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .btn-profile-primary {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: #000000;
-            color: #ffffff;
-            font-size: 14px;
-            font-weight: 600;
-            padding: 9px 18px;
-            border-radius: 8px;
-            cursor: pointer;
-            text-decoration: none;
-            transition: background 0.15s ease;
-        }
-
-        .btn-profile-primary:hover {
-            background: #202223;
-        }
-
-        /* Store Open / Closed Button in Profile Button Group */
-        .btn-store-status {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 13.5px;
-            font-weight: 700;
-            padding: 8px 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-family: 'Inter', sans-serif;
-            transition: all 0.15s ease;
-            border: 1.5px solid;
-        }
-
-        .btn-store-status.open {
-            background: #f1f8f5;
-            color: #008060;
-            border-color: #b8e2d4;
-        }
-
-        .btn-store-status.open:hover {
-            background: #e4f5ed;
-        }
-
-        .btn-store-status.closed {
-            background: #fef2f2;
-            color: #b91c1c;
-            border-color: #fecaca;
-        }
-
-        .btn-store-status.closed:hover {
-            background: #fee2e2;
-        }
-
-        .btn-store-status .store-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            display: inline-block;
-        }
-
-        .btn-store-status.open .store-dot {
-            background: #008060;
-            box-shadow: 0 0 0 2px rgba(0, 128, 96, 0.2);
-        }
-
-        .btn-store-status.closed .store-dot {
-            background: #ef4444;
-            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
-        }
-
-        .btn-profile-danger {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: #fff1f2;
-            color: #e11d48;
-            font-size: 14px;
-            font-weight: 600;
-            padding: 9px 18px;
-            border-radius: 8px;
-            border: 1px solid #fecdd3;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        .btn-profile-danger:hover {
-            background: #e11d48;
-            color: #ffffff;
-            border-color: #e11d48;
-        }
-
-        .profile-info-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
-        }
-
-        .info-card {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            padding: 20px;
-        }
-
-        .info-card-label {
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #64748b;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .info-card-value {
-            font-size: 16px;
-            font-weight: 700;
-            color: #0f172a;
-            word-break: break-word;
-        }
-
-        .profile-actions-bar {
-            display: flex;
-            justify-content: flex-end;
-            padding-top: 24px;
-            border-top: 1px solid #f1f5f9;
-            margin-top: 28px;
-        }
-
-        .profile-offers-section {
-            margin-top: 48px;
-        }
-
-        .profile-offers-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 24px;
-        }
-
-        .profile-offers-header h2 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 24px;
-            font-weight: 800;
-            color: #0f172a;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin: 0;
-        }
-
-        .offers-count-badge {
-            background: #f1f5f9;
-            color: #475569;
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .profile-card-edit-btn,
-        .card-edit-circle-btn {
-            position: absolute;
-            bottom: 12px;
-            right: 12px;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background: #000000;
-            color: #ffffff !important;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            text-decoration: none !important;
-            border: none;
-            cursor: pointer;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-            transition: background-color 0.15s ease, transform 0.15s ease;
-            z-index: 5;
-        }
-
-        .profile-card-edit-btn:hover,
-        .card-edit-circle-btn:hover {
-            background: #202223;
-            transform: scale(1.06);
-        }
-
-        .profile-card-edit-btn i,
-        .card-edit-circle-btn i {
-            font-size: 13px;
-            color: #ffffff;
-        }
-
-        @media (max-width: 900px) {
-            .profile-info-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media (max-width: 600px) {
-            .profile-info-grid {
-                grid-template-columns: 1fr;
-            }
-            .profile-card-top {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-        }
-    </style>
 </head>
 
 <body>
@@ -387,25 +16,25 @@
     <script src="/scripts/header.js"></script>
 
     <main class="profile-page">
-        <!-- Page Header -->
+
         <section class="profile-header-section">
             <span class="tagline"><i class="fa-solid fa-circle-check"></i> Account Dashboard</span>
             <h1>My Profile</h1>
             <p>Manage your account credentials, store details, and active listings.</p>
         </section>
 
-        <!-- Loading State -->
+
         <div id="loading" class="profile-status-box loading-state">
             <i class="fa-solid fa-spinner fa-spin"></i>
             <span>Verifying session and loading profile details...</span>
         </div>
 
-        <!-- Alert / Message Banner -->
+
         <div id="message" class="profile-alert-msg"></div>
 
-        <!-- Main Profile Card Container -->
+
         <div id="profile" class="profile-card" style="display: none;">
-            <!-- Top Summary -->
+
             <div class="profile-card-top">
                 <div class="profile-user-summary">
                     <div class="profile-avatar" id="profileAvatarIcon">
@@ -421,23 +50,23 @@
                 </div>
 
                 <div class="profile-btn-group">
-                    <!-- Store Open/Closed Toggle Button for Merchant -->
+
                     <button type="button" id="btnChangeStoreStatus" class="btn-store-status open" style="display: none;">
                         <span class="store-dot"></span>
                         <span id="storeStatusLabel">Store Open Now</span>
                     </button>
-                    <!-- Customer Browse Button (User Account Only) -->
-                    <a id="profileCustomerBrowseBtn" href="/products/products" class="btn-profile-primary" style="display: none;">
+
+                    <a id="profileCustomerBrowseBtn" href="/productList" class="btn-profile-primary" style="display: none;">
                         <i class="fa-solid fa-bag-shopping"></i> Browse Products
                     </a>
-                    <!-- Merchant Add Product Button -->
+
                     <a id="profileShopAddBtn" href="/products/uploadProductTypeSelectMenu" class="btn-profile-primary" style="display: none;">
                         <i class="fa-solid fa-plus"></i> Add Product
                     </a>
                 </div>
             </div>
 
-            <!-- User 1 (Customer) Fields -->
+
             <div id="user1Fields" class="profile-info-grid" style="display: none;">
                 <div class="info-card">
                     <div class="info-card-label"><i class="fa-solid fa-user"></i> Full Name</div>
@@ -455,7 +84,7 @@
                 </div>
             </div>
 
-            <!-- User 2 (Shop Partner) Fields -->
+
             <div id="user2Fields" class="profile-info-grid" style="display: none;">
                 <div class="info-card">
                     <div class="info-card-label"><i class="fa-solid fa-store"></i> Store Name</div>
@@ -488,7 +117,7 @@
                 </div>
             </div>
 
-            <!-- Actions Bar -->
+
             <div class="profile-actions-bar">
                 <button id="logoutButton" class="btn-profile-danger" type="button">
                     <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout of Account
@@ -496,7 +125,7 @@
             </div>
         </div>
 
-        <!-- Shop Offers Section -->
+
         <section id="offersSection" class="profile-offers-section" style="display: none;">
             <div class="profile-offers-header">
                 <h2>
@@ -507,6 +136,40 @@
             </div>
 
             <div id="offersGrid" class="products-grid"></div>
+        </section>
+
+
+        <section id="userReservationSection" class="profile-offers-section" style="display: none;">
+            <div class="profile-offers-header">
+                <h2>
+                    <i class="fa-solid fa-bookmark" style="color: #000000;"></i>
+                    Your Reservations
+                </h2>
+                <span id="userReservationsCountBadge" class="offers-count-badge">0 Reservations</span>
+            </div>
+            <div class="reservation-policy-banner">
+                <i class="fa-regular fa-clock"></i>
+                <span>Pickup hold policy: Active reservations are held in-store for <strong>48 hours (2 days)</strong> and expire automatically after that.</span>
+            </div>
+
+            <div id="userReservationsGrid" class="reservations-grid"></div>
+        </section>
+
+
+        <section id="shopReservationSection" class="profile-offers-section" style="display: none;">
+            <div class="profile-offers-header">
+                <h2>
+                    <i class="fa-solid fa-bookmark" style="color: #000000;"></i>
+                    Customer Reservations
+                </h2>
+                <span id="shopReservationsCountBadge" class="offers-count-badge">0 Reservations</span>
+            </div>
+            <div class="reservation-policy-banner">
+                <i class="fa-regular fa-clock"></i>
+                <span>Manage customer holds below. Unclaimed reservations expire automatically after <strong>48 hours (2 days)</strong>.</span>
+            </div>
+
+            <div id="shopReservationsGrid" class="reservations-grid"></div>
         </section>
     </main>
 
@@ -525,6 +188,30 @@
             const profileCustomerBrowseBtn = document.getElementById('profileCustomerBrowseBtn');
             const btnChangeStoreStatus = document.getElementById('btnChangeStoreStatus');
             const storeStatusLabel = document.getElementById('storeStatusLabel');
+
+            const userReservationSection = document.getElementById('userReservationSection');
+            const shopReservationSection = document.getElementById('shopReservationSection');
+            const userReservationsCountBadge = document.getElementById('userReservationsCountBadge');
+            const shopReservationsCountBadge = document.getElementById('shopReservationsCountBadge');
+            const userReservationsGrid = document.getElementById('userReservationsGrid');
+            const shopReservationsGrid = document.getElementById('shopReservationsGrid');
+
+
+            function formatHoldTimeRemaining(createdAt, expiresAt) {
+                const expiryMs = expiresAt
+                    ? new Date(expiresAt).getTime()
+                    : (createdAt ? new Date(createdAt).getTime() + 48 * 60 * 60 * 1000 : NaN);
+                if (Number.isNaN(expiryMs)) return '48h hold';
+                const diffMs = expiryMs - Date.now();
+                const expiryLabel = new Date(expiryMs).toLocaleDateString('en-IN', {
+                    day: 'numeric',
+                    month: 'short'
+                });
+                if (diffMs <= 0) return `Expired · ${expiryLabel}`;
+                const totalHours = Math.floor(diffMs / (1000 * 60 * 60));
+                const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+                return `${totalHours}h ${mins}m left · ${expiryLabel}`;
+            }
 
             function showMsg(text, isError = false) {
                 if (!text) {
@@ -555,11 +242,7 @@
                 const user = result.user;
 
                 document.getElementById('userType').textContent =
-                    userType === 'user' ? 'Customer Account' : 'Verified Store';
-
-                // -------------------------
-                // CUSTOMER (USER 1)
-                // -------------------------
+                    userType === 'user' ? 'Customer Account' : 'Verified Store';
                 if (userType === 'user') {
                     if (profileCustomerBrowseBtn) profileCustomerBrowseBtn.style.display = 'inline-flex';
                     document.getElementById('user1Fields').style.display = 'grid';
@@ -570,21 +253,101 @@
                         : 'Active';
 
                     profileDisplayName.textContent = user.name || 'Welcome Customer';
-                    profileAvatarIcon.innerHTML = '<i class="fa-solid fa-user"></i>';
-                }
+                    profileAvatarIcon.innerHTML = '<i class="fa-solid fa-user"></i>';
+                    userReservationSection.style.display = 'block';
+                    try {
+                        const userReservationsRes = await fetch('http://localhost:3000/reservations/user/dashboard', {
+                            method: "GET",
+                            credentials: "include"
+                        });
 
-                // -------------------------
-                // STORE PARTNER (USER 2)
-                // -------------------------
+                        if (userReservationsRes.ok) {
+                            const text = await userReservationsRes.text();
+                            const reservations = text ? JSON.parse(text) : [];
+
+                            if (Array.isArray(reservations) && reservations.length > 0) {
+                                userReservationsCountBadge.textContent = `${reservations.length} ${reservations.length === 1 ? 'Reservation' : 'Reservations'}`;
+
+                                function escapeHtml(str) {
+                                    if (!str) return '';
+                                    return String(str)
+                                        .replace(/&/g, '&amp;')
+                                        .replace(/</g, '&lt;')
+                                        .replace(/>/g, '&gt;')
+                                        .replace(/"/g, '&quot;')
+                                        .replace(/'/g, '&#039;');
+                                }
+
+                                userReservationsGrid.innerHTML = reservations.map(reservation => {
+                                    const productData = reservation.offer.product?.customProduct || reservation.offer.product?.identifiedProduct || {};
+                                    const safeName = escapeHtml(productData.name || 'Unnamed Product');
+                                    const safeDesc = escapeHtml(productData.description || 'No description provided');
+                                    const safeImg = (productData.images && productData.images.length > 0 && productData.images[0].path)
+                                        ? `http://localhost:3000/${escapeHtml(productData.images[0].path)}`
+                                        : 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'64\' height=\'64\' fill=\'%2394a3b8\' viewBox=\'0 0 16 16\'%3E%3Cpath d=\'M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z\'/%3E%3Cpath d=\'M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z\'/%3E%3C/svg%3E';
+                                    const safeProductId = Number(reservation.offer.productId) || 0;
+                                    const price = reservation.offer.price ? `₹${Number(reservation.offer.price).toLocaleString()}` : '';
+
+                                    return `
+                                        <article class="reservation-card">
+                                            <div class="reservation-card-main">
+                                                <div class="reservation-thumb" title="Click to view offer" onclick="window.location.href='/productListing/${safeProductId}'">
+                                                    <img id="viewProductImg-${safeProductId}" src="${safeImg}" alt="${safeName}">
+                                                </div>
+                                                <div class="reservation-body">
+                                                    <div class="reservation-top-row">
+                                                        <h3 class="reservation-title" title="${safeName}" onclick="window.location.href='/productListing/${safeProductId}'">${safeName}</h3>
+                                                        ${price ? `<span class="reservation-price-inline">${price}</span>` : ''}
+                                                    </div>
+                                                    <div class="reservation-subline">
+                                                        <span>${escapeHtml(reservation.offer.seller.store_name)}</span>
+                                                        <span>·</span>
+                                                        <span>${escapeHtml(reservation.offer.seller.phone)}</span>
+                                                        <span>·</span>
+                                                        <span>Qty ${Number(reservation.quantity) || 1}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="reservation-card-footer">
+                                                <div class="reservation-footer-left">
+                                                    <strong class="reservation-status status-${escapeHtml(reservation.status)}">${escapeHtml(reservation.status)}</strong>
+                                                    ${(reservation.status === "CONFIRMED" || reservation.status === "PENDING")
+                                                        ? `<span class="reservation-hold-inline"><i class="fa-regular fa-clock"></i> ${escapeHtml(formatHoldTimeRemaining(reservation.created_at, reservation.expiresAt))}</span>`
+                                                        : ''}
+                                                </div>
+                                                <div class="reservation-actions">
+                                                    ${reservation.status === "CONFIRMED" || reservation.status === "PENDING"
+                                                        ? `<button type="button" class="btn-reservation-action" onclick="cancelReservation(${reservation.id}, this)"><i class="fa-solid fa-xmark"></i> Cancel</button>`
+                                                        : `<button type="button" class="btn-reservation-action" onclick="deleteReservation(${reservation.id}, this)"><i class="fa-solid fa-trash-can"></i> Remove</button>`
+                                                    }
+                                                </div>
+                                            </div>
+                                        </article>
+                                    `;
+                                }).join('');
+                            } else {
+                                userReservationsCountBadge.textContent = '0 Reservations';
+                                userReservationsGrid.innerHTML = `
+                                    <div class="empty-state" style="display: flex; grid-column: 1 / -1;">
+                                        <i class="fa-solid fa-bookmark empty-state-icon"></i>
+                                        <h3>No Reservations Yet</h3>
+                                        <p>Reserve products from nearby stores to lock in stock before you visit.</p>
+                                        <a href="/productList" class="empty-state-btn"><i class="fa-solid fa-bag-shopping"></i> Browse Products</a>
+                                    </div>
+                                `;
+                            }
+                        }
+                    } catch (userReservationErr) {
+                        console.warn('Could not fetch reservations for profile:', userReservationErr);
+                    }
+                }
                 if (userType === 'shop') {
                     userTypeBadge.classList.add('shop');
                     userTypeBadge.innerHTML = '<i class="fa-solid fa-store"></i> <span>Store Partner</span>';
                     profileAvatarIcon.innerHTML = '<i class="fa-solid fa-shop"></i>';
                     profileDisplayName.textContent = user.store_name || user.owner_name || 'Store Dashboard';
-                    
-                    if (profileShopAddBtn) profileShopAddBtn.style.display = 'inline-flex';
 
-                    // Store Open / Closed Button in Profile Button Group
+                    if (profileShopAddBtn) profileShopAddBtn.style.display = 'inline-flex';
                     if (btnChangeStoreStatus && storeStatusLabel) {
                         btnChangeStoreStatus.style.display = 'inline-flex';
 
@@ -614,13 +377,11 @@
                     document.getElementById('user2Fields').style.display = 'grid';
                     document.getElementById('storeName').textContent = user.store_name || '—';
                     document.getElementById('ownerName').textContent = user.owner_name || '—';
-                    document.getElementById('location').textContent = user.location || '—';
+                    document.getElementById('location').textContent = user.address || user.location || '—';
                     document.getElementById('email2').textContent = user.email || '—';
                     document.getElementById('registeredAt2').textContent = user.registered_at
                         ? new Date(user.registered_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
-                        : 'Active Partner';
-
-                    // Display Store Offers
+                        : 'Active Partner';
                     offersSection.style.display = 'block';
 
                     try {
@@ -662,11 +423,11 @@
                                                 <h3 class="product-title" title="${safeName}">${safeName}</h3>
                                                 <p class="product-desc" title="${safeDesc}">${safeDesc}</p>
                                                 ${price ? `<div style="margin-top: 10px; font-weight: 700; color: #0f172a; font-size: 16px;">${price}</div>` : ''}
-                                                
-                                                <!-- Circular edit pen logo button on merchant listed product -->
-                                                <a href="/offers/editOffer?productId=${safeProductId}&offerId=${offer.id}" 
-                                                   class="card-edit-circle-btn" 
-                                                   onclick="event.stopPropagation();" 
+
+
+                                                <a href="/offers/editOffer?productId=${safeProductId}&offerId=${offer.id}"
+                                                   class="card-edit-circle-btn"
+                                                   onclick="event.stopPropagation();"
                                                    title="Edit Offer">
                                                     <i class="fa-solid fa-pen"></i>
                                                 </a>
@@ -690,6 +451,93 @@
                         }
                     } catch (offerErr) {
                         console.warn('Could not fetch offers for profile:', offerErr);
+                    }
+                    shopReservationSection.style.display = 'block';
+                    try {
+                        const shopReservationsRes = await fetch('http://localhost:3000/reservations/shop/dashboard', {
+                            method: "GET",
+                            credentials: "include"
+                        });
+
+                        if (shopReservationsRes.ok) {
+                            const text = await shopReservationsRes.text();
+                            const reservations = text ? JSON.parse(text) : [];
+
+                            if (Array.isArray(reservations) && reservations.length > 0) {
+                                shopReservationsCountBadge.textContent = `${reservations.length} ${reservations.length === 1 ? 'Reservation' : 'Reservations'}`;
+
+                                function escapeHtml(str) {
+                                    if (!str) return '';
+                                    return String(str)
+                                        .replace(/&/g, '&amp;')
+                                        .replace(/</g, '&lt;')
+                                        .replace(/>/g, '&gt;')
+                                        .replace(/"/g, '&quot;')
+                                        .replace(/'/g, '&#039;');
+                                }
+
+                                shopReservationsGrid.innerHTML = reservations.map(reservation => {
+                                    const productData = reservation.offer.product?.customProduct || reservation.offer.product?.identifiedProduct || {};
+                                    const safeName = escapeHtml(productData.name || 'Unnamed Product');
+                                    const safeDesc = escapeHtml(productData.description || 'No description provided');
+                                    const safeImg = (productData.images && productData.images.length > 0 && productData.images[0].path)
+                                        ? `http://localhost:3000/${escapeHtml(productData.images[0].path)}`
+                                        : 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'64\' height=\'64\' fill=\'%2394a3b8\' viewBox=\'0 0 16 16\'%3E%3Cpath d=\'M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z\'/%3E%3Cpath d=\'M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z\'/%3E%3C/svg%3E';
+                                    const safeProductId = Number(reservation.offer.productId) || 0;
+                                    const price = reservation.offer.price ? `₹${Number(reservation.offer.price).toLocaleString()}` : '';
+
+                                    return `
+                                        <article class="reservation-card">
+                                            <div class="reservation-card-main">
+                                                <div class="reservation-thumb" title="Click to view offer" onclick="window.location.href='/productListing/${safeProductId}'">
+                                                    <img id="viewProductImg-${safeProductId}" src="${safeImg}" alt="${safeName}">
+                                                </div>
+                                                <div class="reservation-body">
+                                                    <div class="reservation-top-row">
+                                                        <h3 class="reservation-title" title="${safeName}" onclick="window.location.href='/productListing/${safeProductId}'">${safeName}</h3>
+                                                        ${price ? `<span class="reservation-price-inline">${price}</span>` : ''}
+                                                    </div>
+                                                    <div class="reservation-subline">
+                                                        <span>${escapeHtml(reservation.user.name)}</span>
+                                                        <span>·</span>
+                                                        <span>${escapeHtml(reservation.user.phone)}</span>
+                                                        <span>·</span>
+                                                        <span>Qty ${Number(reservation.quantity) || 1}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="reservation-card-footer">
+                                                <div class="reservation-footer-left">
+                                                    <strong class="reservation-status status-${escapeHtml(reservation.status)}">${escapeHtml(reservation.status)}</strong>
+                                                    ${(reservation.status === "CONFIRMED" || reservation.status === "PENDING")
+                                                        ? `<span class="reservation-hold-inline"><i class="fa-regular fa-clock"></i> ${escapeHtml(formatHoldTimeRemaining(reservation.created_at, reservation.expiresAt))}</span>`
+                                                        : `<span class="reservation-hold-inline">${reservation.status === 'COMPLETED' ? 'Picked up' : 'Closed'}</span>`
+                                                    }
+                                                </div>
+                                                ${(reservation.status === "CONFIRMED" || reservation.status === "PENDING")
+                                                    ? `<div class="reservation-actions">
+                                                           <button type="button" class="btn-reservation-complete" onclick="completeReservationByShop(${reservation.id}, this)"><i class="fa-solid fa-check"></i> Picked Up</button>
+                                                           <button type="button" class="btn-reservation-action" onclick="cancelReservationByShop(${reservation.id}, this)"><i class="fa-solid fa-xmark"></i> Cancel</button>
+                                                       </div>`
+                                                    : ''
+                                                }
+                                            </div>
+                                        </article>
+                                    `;
+                                }).join('');
+                            } else {
+                                shopReservationsCountBadge.textContent = '0 Reservations';
+                                shopReservationsGrid.innerHTML = `
+                                    <div class="empty-state" style="display: flex; grid-column: 1 / -1;">
+                                        <i class="fa-solid fa-boxes-stacked empty-state-icon"></i>
+                                        <h3>No Customer Reservations Yet</h3>
+                                        <p>Customer reservations for your store offers will appear here.</p>
+                                    </div>
+                                `;
+                            }
+                        }
+                    } catch (shopReservationErr) {
+                        console.warn('Could not fetch reservations for profile:', shopReservationErr);
                     }
                 }
 
@@ -697,11 +545,14 @@
                 loading.style.display = 'none';
                 showMsg(error.message, true);
             }
-        }
 
-        // -------------------------
-        // LOGOUT
-        // -------------------------
+            if (window.location.hash) {
+                const targetEl = document.querySelector(window.location.hash);
+                if (targetEl && targetEl.style.display !== 'none') {
+                    setTimeout(() => targetEl.scrollIntoView({ behavior: 'smooth' }), 100);
+                }
+            }
+        }
         document.getElementById('logoutButton').addEventListener('click', async () => {
             const logoutBtn = document.getElementById('logoutButton');
             logoutBtn.disabled = true;
@@ -715,7 +566,122 @@
             } catch (_) {}
 
             window.location.href = '/';
-        });
+        });
+        async function cancelReservation(reservationId, buttonEl, isUser=true) {
+            const card = buttonEl.closest(".reservation-card");
+            if (!card) return;
+
+            try {
+                const res = await fetch(`http://localhost:3000/reservations/${reservationId}/cancel`, { method: "PATCH", credentials: "include" });
+                if (!res.ok) {
+                    const error = await res.json();
+                    throw new Error(error.message);
+                }
+
+                const statusEl = card.querySelector(".reservation-status");
+                const actionsEl = card.querySelector(".reservation-actions");
+                const holdEl = card.querySelector(".reservation-hold-inline");
+
+                if (statusEl) {
+                    statusEl.textContent = "CANCELLED";
+                    statusEl.className = "reservation-status status-CANCELLED";
+                }
+                if (holdEl) {
+                    holdEl.remove();
+                }
+
+                if (actionsEl && isUser) {
+                    actionsEl.innerHTML = `<button type="button" class="btn-reservation-action" onclick="deleteReservation(${reservationId}, this)"><i class="fa-solid fa-trash-can"></i> Remove</button>`;
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Could not cancel reservation. Please try again.");
+            }
+        }
+
+        async function completeReservationByShop(reservationId, buttonEl) {
+            const card = buttonEl.closest(".reservation-card");
+            if (!card) return;
+            buttonEl.disabled = true;
+
+            try {
+                const res = await fetch(`http://localhost:3000/reservations/${reservationId}/complete`, { method: "PATCH", credentials: "include" });
+                if (!res.ok) {
+                    const error = await res.json();
+                    throw new Error(error.message);
+                }
+
+                const statusEl = card.querySelector(".reservation-status");
+                const actionsEl = card.querySelector(".reservation-actions");
+                const holdEl = card.querySelector(".reservation-hold-inline");
+
+                if (statusEl) {
+                    statusEl.textContent = "COMPLETED";
+                    statusEl.className = "reservation-status status-COMPLETED";
+                }
+                if (holdEl) {
+                    holdEl.textContent = "Picked up";
+                }
+                if (actionsEl) {
+                    actionsEl.remove();
+                }
+            } catch (err) {
+                buttonEl.disabled = false;
+                console.error(err);
+                alert("Could not complete reservation: " + err.message);
+            }
+        }
+
+        async function cancelReservationByShop(reservationId, buttonEl) {
+            const card = buttonEl.closest(".reservation-card");
+            if (!card) return;
+            buttonEl.disabled = true;
+
+            try {
+                const res = await fetch(`http://localhost:3000/reservations/shop/${reservationId}/cancel`, { method: "PATCH", credentials: "include" });
+                if (!res.ok) {
+                    const error = await res.json();
+                    throw new Error(error.message);
+                }
+
+                const statusEl = card.querySelector(".reservation-status");
+                const actionsEl = card.querySelector(".reservation-actions");
+                const holdEl = card.querySelector(".reservation-hold-inline");
+
+                if (statusEl) {
+                    statusEl.textContent = "CANCELLED";
+                    statusEl.className = "reservation-status status-CANCELLED";
+                }
+                if (holdEl) {
+                    holdEl.textContent = "Closed";
+                }
+                if (actionsEl) {
+                    actionsEl.remove();
+                }
+            } catch (err) {
+                buttonEl.disabled = false;
+                console.error(err);
+                alert("Could not cancel reservation: " + err.message);
+            }
+        }
+
+        async function deleteReservation(reservationId, buttonEl) {
+            const card = buttonEl.closest(".reservation-card");
+            if (!card) return;
+
+            try {
+                const res = await fetch(`http://localhost:3000/reservations/${reservationId}`, { method: "DELETE", credentials: "include" });
+                if (!res.ok) {
+                    const error = await res.json();
+                    throw new Error(error.message);
+                }
+
+                card.remove();
+            } catch (err) {
+                console.error(err);
+                alert("Could not delete reservation. Please try again.");
+            }
+        }
 
         loadProfile();
     </script>

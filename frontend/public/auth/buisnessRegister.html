@@ -2,22 +2,20 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- Same fonts as existing NearZo pages -->
-    <link href="https://fonts.googleapis.com/css2?family=Bitcount+Ink:wght@100..900&family=Rubik+Spray+Paint&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Your existing CSS -->
     <link rel="stylesheet" href="/style/style-auth.css">
 
-    <!-- Font Awesome -->
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    <!-- Leaflet (map rendering) -->
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 
-    <!-- Store location map styles -->
+
     <link rel="stylesheet" href="/style/business-location-map.css">
 
     <title>NearZo Business Registration</title>
@@ -34,7 +32,7 @@
 
     <div class="business-register-box">
         <form method="POST" id="buisnessRegisterForm">
-            <!-- ICON -->
+
             <div class="icon-box business-icon">
                 <i class="fa-solid fa-store"></i>
             </div>
@@ -43,52 +41,48 @@
             <h2>Register Your Business</h2>
 
             <p class="business-text">Create your business account and add your store details.</p>
-            <!-- =========================
-                OWNER DETAILS
-            ========================== -->
+
             <div class="form-section">
                 <h3><i class="fa-solid fa-user"></i>Owner Details</h3>
 
                 <p class="section-description">Enter the details of the business owner.</p>
 
-                <!-- Owner/User Name -->
+
                 <div class="input">
                     <i class="fa-solid fa-user"></i>
                     <input type="text" placeholder="Owner / User Name" id="owner_name">
                 </div>
 
 
-                <!-- Business Email -->
+
                 <div class="input">
                     <i class="fa-solid fa-envelope"></i>
                     <input type="email" placeholder="Business Email" id="email">
                 </div>
 
 
-                <!-- Phone Number -->
+
                 <div class="input">
                     <i class="fa-solid fa-phone"></i>
                     <input type="tel" placeholder="Phone Number" id="phone">
                 </div>
 
 
-                <!-- Password -->
+
                 <div class="input">
                     <i class="fa-solid fa-lock"></i>
                     <input type="password" placeholder="Password" id="password">
                 </div>
 
 
-                <!-- Confirm Password -->
+
                 <div class="input">
                     <i class="fa-solid fa-lock"></i>
                     <input type="password" placeholder="Confirm Password" id="confirmPassword">
                 </div>
 
             </div>
-            <!-- =========================
-                STORE DETAILS
-            ========================== -->
+
             <div class="form-section">
 
                 <h3><i class="fa-solid fa-shop"></i>Store Details</h3>
@@ -96,31 +90,29 @@
                 <p class="section-description">Tell us about your business or store.</p>
 
 
-                <!-- Business / Store Name -->
+
                 <div class="input">
                     <i class="fa-solid fa-store"></i>
                     <input type="text" placeholder="Business / Store Name" id="store_name">
                 </div>
 
-                <!-- Store Address -->
+
                 <div class="input textarea-input">
                     <i class="fa-solid fa-location-dot"></i>
                     <textarea placeholder="Store Address" id="address"></textarea>
                 </div>
 
-                <!-- =========================
-                    STORE LOCATION MAP
-                ========================== -->
+
                 <div class="map-block">
 
-                    <!-- Address search -->
+
                     <div class="input map-search-input">
                         <i class="fa-solid fa-magnifying-glass"></i>
                         <input type="text" id="location-search" placeholder="Search for your store's address" autocomplete="off">
                         <div id="location-suggestions" class="suggestions-dropdown"></div>
                     </div>
 
-                    <!-- Use my location -->
+
                     <button type="button" id="locate-me-btn" class="locate-btn">
                         <i class="fa-solid fa-location-crosshairs"></i>
                         <span>Use My Current Location</span>
@@ -128,10 +120,10 @@
 
                     <p class="map-hint">Search an address, click "Use My Current Location", or drag the pin to fine-tune it.</p>
 
-                    <!-- Map -->
+
                     <div id="store-map"></div>
 
-                    <!-- Resolved address preview -->
+
                     <div id="resolved-address" class="resolved-address-box" style="display:none;">
                         <p class="resolved-address-title"><i class="fa-solid fa-map-pin"></i> Pinned Location</p>
                         <p id="resolved-address-text"></p>
@@ -139,14 +131,14 @@
 
                     <p id="location-error" class="location-error" style="display:none;"></p>
 
-                    <!-- Coordinates submitted with the form -->
+
                     <input type="hidden" id="store_lat" name="store_lat" value="">
                     <input type="hidden" id="store_lon" name="store_lon" value="">
                 </div>
             </div>
 
             <div class="error" id="error-div"></div>
-            <!-- REGISTER BUTTON -->
+
 
             <button class="business-register-btn">Create Business Account</button>
         </form>
@@ -156,10 +148,10 @@
         <a href="/auth/buisnessLogin.html" class="login-btn">Login</a>
     </div>
 
-    <!-- Leaflet (map rendering) -->
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 
-    <!-- Store location map logic -->
+
     <script src="/scripts/business-location-map.js"></script>
 
     <script>

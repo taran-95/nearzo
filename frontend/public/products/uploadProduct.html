@@ -9,195 +9,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="/style/style-home.css">
-
-    <style>
-        .custom-upload-container {
-            max-width: 760px;
-            margin: 40px auto 80px;
-            padding: 0 20px;
-            font-family: 'Inter', sans-serif;
-        }
-
-        .custom-nav-back {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            color: #64748b;
-            font-size: 14px;
-            font-weight: 600;
-            text-decoration: none;
-            margin-bottom: 24px;
-            transition: color 0.2s ease;
-        }
-
-        .custom-nav-back:hover {
-            color: #000000;
-        }
-
-        .custom-glass-card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(16px);
-            border: 1.5px solid #e2e8f0;
-            border-radius: 24px;
-            padding: 36px;
-            box-shadow: 0 15px 35px rgba(15, 23, 42, 0.05);
-        }
-
-        .custom-header {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            margin-bottom: 30px;
-        }
-
-        .custom-header-icon {
-            width: 56px;
-            height: 56px;
-            border-radius: 16px;
-            background: #f6f6f7;
-            border: 1px solid #e1e3e5;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .custom-header-icon img {
-            width: 36px;
-            height: 36px;
-        }
-
-        .custom-header h1 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 26px;
-            font-weight: 800;
-            color: #0f172a;
-            margin: 0;
-            letter-spacing: -0.4px;
-        }
-
-        .custom-header p {
-            font-size: 14.5px;
-            color: #64748b;
-            margin: 4px 0 0;
-        }
-
-        .form-group {
-            margin-bottom: 22px;
-        }
-
-        .form-label {
-            display: block;
-            font-size: 13.5px;
-            font-weight: 700;
-            color: #334155;
-            margin-bottom: 8px;
-        }
-
-        .form-input, .form-textarea {
-            width: 100%;
-            padding: 13px 18px;
-            font-size: 15px;
-            font-family: 'Inter', sans-serif;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 14px;
-            outline: none;
-            transition: all 0.2s ease;
-            box-sizing: border-box;
-            background: #ffffff;
-            color: #0f172a;
-        }
-
-        .form-input:focus, .form-textarea:focus {
-            border-color: #000000;
-            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
-        }
-
-        /* Image Upload Box */
-        .img-drop-area {
-            border: 2px dashed #cbd5e1;
-            border-radius: 16px;
-            background: #f8fafc;
-            padding: 32px 20px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .img-drop-area:hover {
-            border-color: #000000;
-            background: #f6f6f7;
-        }
-
-        .img-drop-area i {
-            font-size: 34px;
-            color: #000000;
-            margin-bottom: 10px;
-            display: block;
-        }
-
-        .preview-grid {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-top: 14px;
-        }
-
-        .preview-thumb {
-            width: 80px;
-            height: 80px;
-            border-radius: 12px;
-            object-fit: cover;
-            border: 1px solid #cbd5e1;
-            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
-        }
-
-        .btn-submit-listing {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            width: 100%;
-            padding: 14px 24px;
-            border-radius: 12px;
-            background: #000000;
-            color: #ffffff;
-            font-size: 15px;
-            font-weight: 700;
-            border: none;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-            font-family: 'Inter', sans-serif;
-            margin-top: 10px;
-        }
-
-        .btn-submit-listing:hover {
-            background: #202223;
-        }
-
-        .status-msg {
-            display: none;
-            padding: 14px 18px;
-            border-radius: 12px;
-            font-size: 14px;
-            font-weight: 600;
-            margin-top: 20px;
-        }
-
-        .status-msg.error {
-            display: block;
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            color: #b91c1c;
-        }
-
-        .status-msg.success {
-            display: block;
-            background: #f0fdf4;
-            border: 1px solid #bbf7d0;
-            color: #15803d;
-        }
-    </style>
 </head>
 
 <body class="uploadbody">
@@ -226,7 +37,7 @@
             </div>
 
             <form id="customProductForm">
-                <!-- Image Upload -->
+
                 <div class="form-group">
                     <label class="form-label">Product Photos (JPEG, PNG, WebP)</label>
                     <div class="img-drop-area" id="imgDropArea">
@@ -238,13 +49,13 @@
                     <div id="previewContainer" class="preview-grid"></div>
                 </div>
 
-                <!-- Product Name -->
+
                 <div class="form-group">
                     <label class="form-label" for="productName">Product Name</label>
                     <input type="text" id="productName" class="form-input" placeholder="e.g. Handmade Ceramic Mug or USB-C Cable" required>
                 </div>
 
-                <!-- Product Description -->
+
                 <div class="form-group">
                     <label class="form-label" for="productDescription">Detailed Description</label>
                     <textarea id="productDescription" class="form-textarea" rows="4" placeholder="Describe materials, sizing, warranty, or packaging details..." required></textarea>

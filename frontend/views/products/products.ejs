@@ -4,8 +4,9 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Products — NearZo</title>
-        <link href="https://fonts.googleapis.com/css2?family=Bitcount+Ink:wght@100..900&family=Rubik+Spray+Paint&display=swap" rel="stylesheet">
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
         <link rel="stylesheet" href="/style/style-home.css">
     </head>
@@ -14,44 +15,37 @@
         <header id="header" class="navbar"></header>
         <script src="/scripts/header.js"></script>
 
-        <!-- Main Products Page Container (adjusts to 50% when drawer is open) -->
         <main class="products-page" id="productsPageContainer">
             <section class="products-header"> 
                 <span>All Products</span>
                 <h2>Discover products near you.</h2>
             </section>
             
-            <!-- Products Toolbar (Search) -->
             <div class="products-toolbar">
                 <form class="hero-search" id="searchForm">
-                    <span class="search-symbol">⌕</span>
+                    <span class="search-symbol"><i class="fa-solid fa-magnifying-glass"></i></span>
                     <input type="text" id="searchInput" placeholder="Search by product name, category, description, or store...">
-                    <button type="submit">Search</button>
+                    <button type="submit"><i class="fa-solid fa-arrow-right"></i> Search</button>
                 </form>
+                <div class="product-count-badge" id="productCountBadge"><%= products.length %> <%= products.length === 1 ? 'Product' : 'Products' %></div>
             </div>
 
-            <!-- Empty State -->
-             <% if(products.length === 0) { %>
-                <div id="emptyState" class="empty-state" style="display: none;">
+            <% if(products.length === 0) { %>
+                <div id="emptyState" class="empty-state" style="display: flex;">
                     <i class="fa-solid fa-box-open empty-state-icon"></i>
                     <h3>No Products Found</h3>
-                    <p>No products matched your search.</p>
-                    <a href="/products/uploadProductTypeSelectMenu" class="empty-state-btn">+ Add Your Product</a>
+                    <p>No products are available in the catalog yet.</p>
+                    <a href="/products/uploadProductTypeSelectMenu" class="empty-state-btn"><i class="fa-solid fa-plus"></i> Add Your Product</a>
                 </div>
             <% } else { %>
 
-                <!-- Products Display (4 cards normally, adjusts to 2 cards when drawer is open) -->
                 <section>
                     <div id="productsGrid" class="products-grid">
                         <% products.forEach(product => { %>
                             <% const productData = product.customProduct ? product.customProduct : product.identifiedProduct; %>
                             <% if (productData) { %>
-                                <!--TODO: escape html-->
                                 <article onclick="window.location.href='/productListing/<%= productData.productId %>'" class="product-card" title="Click to view local stores and details">
-                                <!--<article class="product-card" onclick="openProductDrawer(escapeHtml('<%# productData.productId %>'))" title="Click to view local stores and details">-->
                                     <div class="product-img-wrapper">
-                                        <!--TODO: cleaner image code and multiple image support-->
-                                        <!--<img id="viewProductImg-<%# productData.productId %>" src="http://localhost:3000/<%# productData.images[0].path %>" alt="Product Image" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'64\' height=\'64\' fill=\'%2394a3b8\' viewBox=\'0 0 16 16\'%3E%3Cpath d=\'M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z\'/%3E%3Cpath d=\'M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z\'/%3E%3C/svg%3E';">-->
                                         <% if(productData.images?.length > 0) { %> 
                                             <% if(product.customProduct) { %>
                                                 <img id="viewProductImg-<%= productData.productId %>" src="http://localhost:3000/<%= productData.images[0].path %>" alt="Product Image">
@@ -69,28 +63,6 @@
                                         <p class="product-desc" title="<%= productData.description %>">
                                             <%= productData.description || 'No description provided.' %>
                                         </p>
-
-                                        <!--
-                                        <div class="product-price-row">
-                                            <span class="product-currency">₹</span>
-                                            <span class="product-price">${formattedPrice}</span>
-                                        </div>
-                                        -->
-
-                                        <hr class="card-divider" />
-
-                                        <!--
-                                        <div class="product-footer">
-                                            <div class="store-row" title="${escapeHtml(storeName)}"></div>
-                                                <i class="fa-solid fa-store icon-store"></i>
-                                                <span class="store-name">${escapeHtml(storeName)}</span>
-                                            </div>
-                                            <div class="location-row" title="${escapeHtml(storeLocation)}">
-                                                <i class="fa-solid fa-location-dot icon-location"></i>
-                                                <span class="store-location">${escapeHtml(storeLocation)}</span>
-                                            </div>
-                                        </div>
-                                        -->
                                     </div>
                                 </article>
                             <% } %>
@@ -101,107 +73,14 @@
             <% } %>
         </main>
 
-        <!-- Slide-in Product Detail Drawer -->
-        <!--
-        <aside id="productDrawer" class="product-drawer">
-            
-            <button type="button" class="drawer-view-full-btn" id="viewFullProductBtn" title="View Full Product Page">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10" stroke-width="2"></circle>
-                    <line x1="7" y1="8.5" x2="17" y2="8.5"></line>
-                    <line x1="7" y1="12" x2="17" y2="12"></line>
-                    <line x1="7" y1="15.5" x2="17" y2="15.5"></line>
-                </svg>
-            </button>
-
-            <button type="button" class="drawer-close-btn" id="closeDrawerBtn" title="Close Product Details">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-
-            <div class="drawer-scroll-content">
-                <section class="drawer-top-section">
-                    <div class="drawer-img-box" id="drawerImgBox">
-                        <img id="drawerProductImg" src="" alt="Product Image">
-                    </div>
-
-                    <div class="drawer-product-meta">
-                        <span class="drawer-category-pill" id="drawerProductCategory">Electronics</span>
-                        <span class="drawer-brand-badge" id="drawerBrandBadge"><i class="fa-solid fa-circle-check"></i> Verified Store</span>
-                    </div>
-
-                    <h2 class="drawer-product-title" id="drawerProductTitle">Product Title</h2>
-                    
-                    <p class="drawer-product-desc" id="drawerProductDesc">Detailed product description will go here.</p>
-
-                    <div class="drawer-price-card">
-                        <div class="drawer-price-info">
-                            <span class="drawer-price-label">Best Local Price Starting At</span>
-                            <div class="drawer-price-row">
-                                <span class="drawer-price-val" id="drawerProductPrice">₹0</span>
-                                <span class="drawer-stores-count-badge" id="drawerStoresCountBadge">Available Stores</span>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="drawer-bottom-section">
-                    <div class="drawer-stores-header">
-                        <div class="stores-section-title">
-                            <i class="fa-solid fa-store" style="color: #2563eb;"></i>
-                            <span>Stores Carrying This Product</span>
-                        </div>
-                        <span class="stores-filter-hint">Filter Radius:</span>
-                    </div>
-
-                    <div class="radius-pills-row" id="radiusPillsRow">
-                        <button type="button" class="radius-pill" data-radius="100">
-                            <i class="fa-solid fa-person-walking"></i> 100m
-                        </button>
-                        <button type="button" class="radius-pill" data-radius="500">
-                            <i class="fa-solid fa-person-walking"></i> 500m
-                        </button>
-                        <button type="button" class="radius-pill" data-radius="1000">
-                            <i class="fa-solid fa-bicycle"></i> 1 km
-                        </button>
-                        <button type="button" class="radius-pill" data-radius="3000">
-                            <i class="fa-solid fa-motorcycle"></i> 3 km
-                        </button>
-                        <button type="button" class="radius-pill" data-radius="5000">
-                            <i class="fa-solid fa-car-side"></i> 5 km
-                        </button>
-                        <button type="button" class="radius-pill active" data-radius="all">
-                            <i class="fa-solid fa-earth-asia"></i> All
-                        </button>
-                    </div>
-
-                    <div class="drawer-sort-row">
-                        <span class="drawer-offers-summary" id="drawerOffersSummary">Showing available stores</span>
-                        <div class="sort-select-wrapper">
-                            <label for="storeSortSelect"><i class="fa-solid fa-arrow-down-short-wide"></i> Sort:</label>
-                            <select id="storeSortSelect" class="store-sort-select">
-                                <option value="cheapest">Cheapest Price</option>
-                                <option value="nearest">Nearest Distance</option>
-                                <option value="rating">Highest Rated</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="stores-cards-list" id="drawerStoresList">
-                    </div>
-                </section>
-            </div>
-        </aside>
-    -->
-
-        <!-- Backdrop overlay for closing drawer when clicking outside -->
-        <div id="drawerBackdrop" class="drawer-backdrop"></div>
-
         <script src="/scripts/products.js"></script>
         <script>
             const searchForm = document.getElementById('searchForm');
             const searchInput = document.getElementById('searchInput');
-
             const productsGrid = document.getElementById('productsGrid');
+            const productCountBadge = document.getElementById('productCountBadge');
+            const initialGridHtml = productsGrid ? productsGrid.innerHTML : '';
+            const initialCountText = productCountBadge ? productCountBadge.textContent : '';
 
             let debounceTimer = null;
             let controller = null;
@@ -209,17 +88,24 @@
             window.addEventListener('DOMContentLoaded', () => {
                 const urlParams = new URLSearchParams(window.location.search);
                 const searchQuery = urlParams.get('search');
-                if (searchQuery) {
+                if (searchQuery && searchInput) {
                     searchInput.value = searchQuery;
                     runSearch(searchQuery);
                 }
             });
 
-            searchInput.addEventListener('input', async () => {
-                const query = searchInput.value;
-                clearTimeout(debounceTimer);
-                debounceTimer = setTimeout(() => runSearch(query), 250);
-            });
+            if (searchForm && searchInput) {
+                searchForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    runSearch(searchInput.value);
+                });
+
+                searchInput.addEventListener('input', () => {
+                    const query = searchInput.value;
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(() => runSearch(query), 250);
+                });
+            }
 
             async function runSearch(input) {
                 const query = input.trim();
@@ -227,79 +113,79 @@
                 if (controller)
                     controller.abort();
 
-                if(!query) {
-                    renderSearchResults([]);
+                if (!query) {
+                    if (productsGrid) productsGrid.innerHTML = initialGridHtml;
+                    if (productCountBadge) productCountBadge.textContent = initialCountText;
                     return;
                 }
-                
+
                 controller = new AbortController();
                 const { signal } = controller;
 
                 try {
-                    const response = await fetch(`http://localhost:3000/offers/search?query=${encodeURIComponent(query)}`,
-                        {signal});
-                    //const response = await fetch(`http://localhost:3000/offers/search?query=${encodeURIComponent(query)}`);                    
+                    const response = await fetch(`http://localhost:3000/offers/search?query=${encodeURIComponent(query)}`, { signal });
 
-                    if(!response.ok) {
+                    if (!response.ok) {
                         const error = await response.json();
                         throw new Error(error.message);
                     }
 
                     const products = await response.json();
-                    renderSearchResults(products);
+                    renderSearchResults(products, query);
                 } catch (error) {
-                    if(error.name === 'AbortError')
-                        return;
+                    if (error.name === 'AbortError') return;
                     console.error(error);
                 }
             }
 
-            function renderSearchResults(products) {
+            function renderSearchResults(products, query = '') {
+                if (!productsGrid) return;
+
+                if (productCountBadge) {
+                    productCountBadge.textContent = `${products.length} ${products.length === 1 ? 'Product' : 'Products'}`;
+                }
+
                 if (products.length === 0) {
-                    productsGrid.innerHTML = "No products found";   
+                    productsGrid.innerHTML = `
+                        <div class="empty-state" style="display: flex; grid-column: 1 / -1;">
+                            <i class="fa-solid fa-box-open empty-state-icon"></i>
+                            <h3>No matching products found</h3>
+                            <p>We couldn't find any local offers matching "${escapeHtml(query)}".</p>
+                            <button type="button" class="empty-state-btn" onclick="searchInput.value=''; runSearch('');">
+                                <i class="fa-solid fa-rotate-left"></i> View All Products
+                            </button>
+                        </div>
+                    `;
                     return;
                 }
+
                 productsGrid.innerHTML = products.map(product => {
                     const productData = product.customProduct ? product.customProduct : product.identifiedProduct;
-                    if (product.customProduct) {
-                        const safeImg = (productData.images && productData.images.length > 0 && productData.images[0].path)
-                                ? `http://localhost:3000/${escapeHtml(productData.images[0].path)}`
-                                : 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'64\' height=\'64\' fill=\'%2394a3b8\' viewBox=\'0 0 16 16\'%3E%3Cpath d=\'M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z\'/%3E%3Cpath d=\'M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z\'/%3E%3C/svg%3E';
-                        return `
-                            <article onclick="window.location.href='/productListing/${productData.productId}'" class="product-card" title="Click to view local stores and details">
-                                <div class="product-img-wrapper">
-                                    <img id="viewProductImg-${productData.productId}" src="${safeImg}" alt="Product Image">
-                                    <span class="stock-badge badge-in-stock">In Stock</span>
-                                </div>
+                    if (!productData) return '';
 
-                                <div class="product-info">
-                                    <h3 class="product-title" title="${productData.name}">${productData.name}</h3>
-                                    <p class="product-desc" title="${productData.description}">
-                                        ${productData.description || 'No Description Provided'}
-                                    </p>
-                                </div>
-                            </article>
-                        `;
-                    } else {
-                        const safeImg = (productData.images && productData.images.length > 0 && productData.images[0].path)
-                            ? `http://localhost:3000/${escapeHtml(productData.images[0].path)}`
-                            : 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'64\' height=\'64\' fill=\'%2394a3b8\' viewBox=\'0 0 16 16\'%3E%3Cpath d=\'M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z\'/%3E%3Cpath d=\'M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z\'/%3E%3C/svg%3E';
-                        return `
-                            <article onclick="window.location.href='/productListing/${productData.productId}'" class="product-card" title="Click to view local stores and details">
-                                <div class="product-img-wrapper">
-                                    <img id="viewProductImg-${productData.productId}" src="${safeImg}" alt="Product Image">
-                                    <span class="stock-badge badge-in-stock">In Stock</span>
-                                </div>
-
-                                <div class="product-info">
-                                    <h3 class="product-title" title="${productData.name}">${productData.name}</h3>
-                                    <p class="product-desc" title="${productData.description}">
-                                        ${productData.description || 'No Description Provided'}
-                                    </p>
-                                </div>
-                            </article>
-                        `;
+                    const fallbackSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z'/%3E%3Cpath d='M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z'/%3E%3C/svg%3E";
+                    let safeImg = fallbackSvg;
+                    if (product.customProduct && productData.images?.length > 0 && productData.images[0].path) {
+                        safeImg = `http://localhost:3000/${escapeHtml(productData.images[0].path)}`;
+                    } else if (productData.images?.length > 0 && typeof productData.images[0] === 'string') {
+                        safeImg = escapeHtml(productData.images[0]);
                     }
+
+                    const safeName = escapeHtml(productData.name || 'Unnamed Product');
+                    const safeDesc = escapeHtml(productData.description || 'No description provided.');
+
+                    return `
+                        <article onclick="window.location.href='/productListing/${Number(productData.productId)}'" class="product-card" title="Click to view local stores and details">
+                            <div class="product-img-wrapper">
+                                <img id="viewProductImg-${Number(productData.productId)}" src="${safeImg}" alt="${safeName}">
+                                <span class="stock-badge badge-in-stock">In Stock</span>
+                            </div>
+                            <div class="product-info">
+                                <h3 class="product-title" title="${safeName}">${safeName}</h3>
+                                <p class="product-desc" title="${safeDesc}">${safeDesc}</p>
+                            </div>
+                        </article>
+                    `;
                 }).join('');
             }
         </script>

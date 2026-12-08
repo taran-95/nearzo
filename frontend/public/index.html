@@ -4,51 +4,49 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NearZo — Find What You Need, Right Near You</title>
-    
-    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-    
-    <!-- Font Awesome Icons -->
+
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    
-    <!-- Stylesheet -->
+
+
     <link rel="stylesheet" href="/style/style-home.css">
 </head>
 <body>
-    <!-- Global Dynamic Navbar -->
+
     <header id="header" class="navbar"></header>
     <script src="/scripts/header.js"></script>
 
     <main>
-        <!-- ===================================================
-             1. HERO SECTION (Clean Black & White Hyperlocal Theme)
-             =================================================== -->
+
         <section class="hero-section">
             <div class="hero-grid">
-                <!-- Left Hero Content -->
+
                 <div class="hero-content">
                     <div class="hero-chip">
                         <i class="fa-solid fa-location-crosshairs"></i> Hyperlocal Store Discovery
                     </div>
-                    
+
                     <h1 class="hero-title">
                         Find What You Need, <em>Right Near You.</em>
                     </h1>
-                    
+
                     <p class="hero-subtitle">
                         Search live in-stock products across neighborhood offline stores before you step out.
                     </p>
 
-                    <!-- Active Working Search Bar -->
+
                     <div class="hero-search-wrapper">
                         <form class="hero-search-box" id="heroSearchForm">
                             <i class="fa-solid fa-magnifying-glass search-icon-left"></i>
-                            <input 
-                                type="text" 
-                                id="heroSearchInput" 
-                                placeholder="Search for snacks, electronics, medicine, daily essentials..." 
+                            <input
+                                type="text"
+                                id="heroSearchInput"
+                                placeholder="Search for snacks, electronics, medicine, daily essentials..."
                                 autocomplete="off"
                             >
                             <button type="submit" class="hero-search-btn">
@@ -56,30 +54,30 @@
                             </button>
                         </form>
 
-                        <!-- Live Autocomplete Suggestions Dropdown -->
+
                         <div class="hero-suggestions-dropdown" id="heroSuggestions"></div>
                     </div>
 
-                    <!-- Quick Category Pills -->
+
                     <div class="quick-tags">
                         <span class="quick-tags-label"><i class="fa-solid fa-bolt"></i> Popular:</span>
-                        <a href="/products/products?search=Coca" class="tag-pill">Coca-Cola</a>
-                        <a href="/products/products?search=Gamepad" class="tag-pill">Gamepads</a>
-                        <a href="/products/products?search=Cream" class="tag-pill">Skincare</a>
-                        <a href="/products/products?search=Coffee" class="tag-pill">Coffee</a>
-                        <a href="/products/products?search=Electronics" class="tag-pill">Electronics</a>
+                        <a href="/productList?search=Coca" class="tag-pill">Coca-Cola</a>
+                        <a href="/productList?search=Gamepad" class="tag-pill">Gamepads</a>
+                        <a href="/productList?search=Cream" class="tag-pill">Skincare</a>
+                        <a href="/productList?search=Coffee" class="tag-pill">Coffee</a>
+                        <a href="/productList?search=Electronics" class="tag-pill">Electronics</a>
                     </div>
                 </div>
 
-                <!-- Right Hero Visual Showcase Card -->
+
                 <div class="hero-visual-card">
-                    <img 
-                        src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=80" 
-                        alt="Local Storefront Inventory" 
+                    <img
+                        src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=80"
+                        alt="Local Storefront Inventory"
                         class="hero-main-img"
                     >
 
-                    <!-- Clean Minimalist Store Indicator -->
+
                     <div class="floating-badge badge-bottom-left">
                         <div class="badge-icon">
                             <i class="fa-solid fa-store"></i>
@@ -93,9 +91,7 @@
             </div>
         </section>
 
-        <!-- ===================================================
-             2. RECOMMENDED PRODUCTS SECTION (From Previous Index)
-             =================================================== -->
+
         <section class="recommendations-section">
             <div class="section-head-row">
                 <div>
@@ -112,24 +108,22 @@
                     <button type="button" class="slider-btn" id="sliderNextBtn" title="Next Products">
                         <i class="fa-solid fa-chevron-right"></i>
                     </button>
-                    <a href="/products/products" class="explore-all-btn">
+                    <a href="/productList" class="explore-all-btn">
                         Explore Catalog <i class="fa-solid fa-arrow-right"></i>
                     </a>
                 </div>
             </div>
 
-            <!-- Slider Container -->
+
             <div class="slider-container" id="sliderContainer">
                 <div class="products-slider-track" id="recommendedTrack">
-                    <!-- Populated dynamically via JavaScript with backend / curated fallback items -->
+
                     Loading local products... <i class="fa-solid fa-spinner fa-spin"></i>
                 </div>
             </div>
         </section>
 
-        <!-- ===================================================
-             3. POPULAR LOCAL CATEGORIES (From Previous Index)
-             =================================================== -->
+
         <section class="categories-section">
             <div class="section-head-row" style="margin-bottom: 24px;">
                 <div>
@@ -141,7 +135,7 @@
             </div>
 
             <div class="categories-grid">
-                <a href="/products/products?search=Food" class="category-card">
+                <a href="/productList?search=Food" class="category-card">
                     <div class="cat-icon-badge">
                         <i class="fa-solid fa-basket-shopping"></i>
                     </div>
@@ -151,7 +145,7 @@
                     </div>
                 </a>
 
-                <a href="/products/products?search=Electronics" class="category-card">
+                <a href="/productList?search=Electronics" class="category-card">
                     <div class="cat-icon-badge">
                         <i class="fa-solid fa-gamepad"></i>
                     </div>
@@ -161,7 +155,7 @@
                     </div>
                 </a>
 
-                <a href="/products/products?search=Cream" class="category-card">
+                <a href="/productList?search=Cream" class="category-card">
                     <div class="cat-icon-badge">
                         <i class="fa-solid fa-prescription-bottle-medical"></i>
                     </div>
@@ -171,7 +165,7 @@
                     </div>
                 </a>
 
-                <a href="/products/products?search=General" class="category-card">
+                <a href="/productList?search=General" class="category-card">
                     <div class="cat-icon-badge">
                         <i class="fa-solid fa-pump-soap"></i>
                     </div>
@@ -183,9 +177,7 @@
             </div>
         </section>
 
-        <!-- ===================================================
-             4. HOW NEARZO WORKS (From Previous Index)
-             =================================================== -->
+
         <section class="about-section" id="how-it-works">
             <span id="about"></span>
             <div class="about-header-card">
@@ -197,7 +189,7 @@
                     Stop searching online only to wait days for courier delivery. NearZo bridges you directly to physical shelves in your neighborhood.
                 </p>
 
-                <!-- Interactive Role Switcher -->
+
                 <div class="guide-tabs" role="tablist">
                     <button type="button" class="guide-tab-btn active" id="tabShopper" role="tab" onclick="switchGuideTab('shopper')">
                         <i class="fa-solid fa-bag-shopping"></i> Customer Guide
@@ -229,7 +221,7 @@
                 </script>
             </div>
 
-            <!-- 4 Guided Steps Grid (Shopper View) -->
+
             <div class="steps-grid" id="stepsShopper">
                 <div class="step-card">
                     <div class="step-number-tag">01</div>
@@ -268,7 +260,7 @@
                 </div>
             </div>
 
-            <!-- 4 Guided Steps Grid (Merchant View) -->
+
             <div class="steps-grid" id="stepsMerchant" style="display: none;">
                 <div class="step-card">
                     <div class="step-number-tag">01</div>
@@ -308,16 +300,14 @@
             </div>
         </section>
 
-        <!-- ===================================================
-             5. ACTION BOTTOM CTA
-             =================================================== -->
+
         <section class="nearzo-bottom-cta">
             <div class="section-container">
                 <div class="bottom-cta-box">
                     <h2>Start shopping your neighborhood shelves today.</h2>
                     <p>Discover products available within walking distance right now.</p>
                     <div class="bottom-cta-buttons">
-                        <a href="/products/products" class="cta-btn-white">
+                        <a href="/productList" class="cta-btn-white">
                             Explore Local Catalog <i class="fa-solid fa-arrow-right"></i>
                         </a>
                         <a href="/products/uploadProductTypeSelectMenu" class="cta-btn-outline">
@@ -329,9 +319,7 @@
         </section>
     </main>
 
-    <!-- ===================================================
-         6. MAIN FOOTER
-         =================================================== -->
+
     <footer class="nearzo-footer">
         <div class="section-container">
             <div class="footer-top-grid">
@@ -349,10 +337,10 @@
 
                 <div class="footer-col">
                     <h4>Shoppers</h4>
-                    <a href="/products/products">Browse Catalog</a>
+                    <a href="/productList">Browse Catalog</a>
                     <a href="/#about">How NearZo Works</a>
-                    <a href="/products/products?search=Food">Groceries & Snacks</a>
-                    <a href="/products/products?search=Electronics">Electronics</a>
+                    <a href="/productList?search=Food">Groceries & Snacks</a>
+                    <a href="/productList?search=Electronics">Electronics</a>
                 </div>
 
                 <div class="footer-col">
@@ -384,9 +372,7 @@
         </div>
     </footer>
 
-    <!-- ===================================================
-         7. CLIENT LOGIC: WORKING SEARCH, SLIDER & TABS
-         =================================================== -->
+
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
             const searchForm = document.getElementById('heroSearchForm');
@@ -412,51 +398,66 @@
                     .replace(/>/g, '&gt;')
                     .replace(/"/g, '&quot;')
                     .replace(/'/g, '&#039;');
-            }
-
-            // 1. Fetch Real Products from Backend
+            }
             try {
                 const response = await fetch('http://localhost:3000/products');
-                if (response.ok) {
-                    const data = await response.json();
-                    if (Array.isArray(data) && data.length > 0) {
-                        catalogProducts = data.map(p => {
-                            const name = p.customProduct?.name || p.name || 'Unnamed Product';
-                            const desc = p.customProduct?.description || p.description || '';
-                            const price = p.price || 40;
-                            const storeName = p.store_name || 'Verified Neighborhood Store';
-                            const storeLocation = p.store_location || '250m away • Local Market';
-                            const category = p.category || 'Retail Store Item';
+                if (!response.ok) throw new Error('Failed to load products');
 
-                            let img = '';
-                            const images = p.customProduct?.images || p.images || [];
-                            if (images.length > 0 && images[0]?.path) {
-                                const clean = images[0].path.replace(/\\/g, '/');
-                                img = `http://localhost:3000/${clean.startsWith('/') ? clean.slice(1) : clean}`;
-                            } else if (p.imageUrl) {
-                                img = p.imageUrl;
-                            }
+                const data = await response.json();
+                if (Array.isArray(data) && data.length > 0) {
+                    const coords = await new Promise((resolve, reject) => {
+                        navigator.geolocation.getCurrentPosition(
+                            (position) => resolve(position.coords),
+                            (error) => reject(error)
+                        );
+                    });
+                    const productPromises = data.map(async (p) => {
+                        const offerResponse = await fetch(`http://localhost:3000/offers/nearby?productId=${p.id}&radius=5000&lat=${coords.latitude}&long=${coords.longitude}`);
 
-                            return {
-                                id: String(p.id),
-                                name,
-                                description: desc,
-                                price,
-                                store_name: storeName,
-                                store_location: storeLocation,
-                                category,
-                                imageUrl: img
-                            };
-                        });
-                    }
+                        if (!offerResponse.ok) {
+                            const error = await offerResponse.json();
+                            throw new Error(error.message);
+                        }
+
+                        const offers = await offerResponse.json();
+
+                        const name = p.customProduct?.name || p.identifiedProduct?.name || 'Unnamed Product';
+                        const desc = p.customProduct?.description || p.identifiedProduct?.description || '';
+                        const price = offers[0]?.price || "No Offer Created For this Product Yet";
+                        const storeName = offers[0]?.store_name || 'Verified Neighborhood Store';
+                        const distanceVal = offers[0]?.distance_km;
+                        const storeLocation = (typeof distanceVal === 'number') ? `${distanceVal.toFixed(2)}km away • Local Market` : 'No Offer Created For this Product Yet';
+
+                        const category = p.identifiedProduct?.category || 'Retail Store Item';
+
+                        let img = '';
+                        const images = p.customProduct?.images || p.identifiedProduct?.images || [];
+                        if (images.length > 0 && images[0]?.path) {
+                            const clean = images[0].path.replace(/\\/g, '/');
+                            img = `http://localhost:3000/${clean.startsWith('/') ? clean.slice(1) : clean}`;
+                        } else if (p.identifiedProduct?.imageUrl) {
+                            img = p.identifiedProduct?.imageUrl;
+                        }
+
+                        return {
+                            id: String(p.id),
+                            name,
+                            description: desc,
+                            price,
+                            store_name: storeName,
+                            store_location: storeLocation,
+                            category,
+                            imageUrl: img
+                        };
+                    });
+                    catalogProducts = await Promise.all(productPromises);
                 }
             } catch (err) {
                 console.warn('Backend products not loaded:', err);
             }
+            console.log(catalogProducts);
 
-            const displayProducts = catalogProducts;
-
-            // 2. Render Recommended Products Carousel
+            const displayProducts = catalogProducts;
             if (recommendedTrack) {
                 if (displayProducts.length === 0) {
                     recommendedTrack.innerHTML = `
@@ -493,9 +494,7 @@
                         `;
                     }).join('');
                 }
-            }
-
-            // 3. Carousel Left/Right Smooth Scrolling
+            }
             if (btnPrev && sliderContainer) {
                 btnPrev.addEventListener('click', () => {
                     sliderContainer.scrollBy({ left: -320, behavior: 'smooth' });
@@ -505,15 +504,13 @@
                 btnNext.addEventListener('click', () => {
                     sliderContainer.scrollBy({ left: 320, behavior: 'smooth' });
                 });
-            }
-
-            // 4. Working Search Bar & Autocomplete Dropdown
+            }
             function executeSearch(query) {
                 const q = (query || '').trim();
                 if (q) {
-                    window.location.href = `/products/products?search=${encodeURIComponent(q)}`;
+                    window.location.href = `/productList?search=${encodeURIComponent(q)}`;
                 } else {
-                    window.location.href = '/products/products';
+                    window.location.href = '/productList';
                 }
             }
 
@@ -521,9 +518,7 @@
                 searchForm.addEventListener('submit', (e) => {
                     e.preventDefault();
                     executeSearch(searchInput.value);
-                });
-
-                // Live suggestion filtering as user types
+                });
                 searchInput.addEventListener('input', () => {
                     const val = searchInput.value.trim().toLowerCase();
                     if (!val || val.length < 1) {
@@ -533,8 +528,8 @@
                     }
 
                     const pool = displayProducts;
-                    const matched = pool.filter(p => 
-                        p.name.toLowerCase().includes(val) || 
+                    const matched = pool.filter(p =>
+                        p.name.toLowerCase().includes(val) ||
                         p.category.toLowerCase().includes(val) ||
                         p.store_name.toLowerCase().includes(val)
                     ).slice(0, 5);
@@ -547,7 +542,7 @@
                         `;
                     } else {
                         suggestionsBox.innerHTML = matched.map(m => `
-                            <a class="suggestion-item" href="/products/products?search=${encodeURIComponent(m.name)}">
+                            <a class="suggestion-item" href="/productListing/${m.id}">
                                 <img src="${escapeHtml(m.imageUrl || 'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=100&q=80')}" alt="${escapeHtml(m.name)}" class="suggestion-img" onerror="this.src='https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=100&q=80'">
                                 <div class="suggestion-info">
                                     <div class="suggestion-title">${escapeHtml(m.name)}</div>
@@ -559,17 +554,13 @@
                     }
 
                     suggestionsBox.classList.add('active');
-                });
-
-                // Close suggestions when clicking outside
+                });
                 document.addEventListener('click', (e) => {
                     if (!searchForm.contains(e.target)) {
                         suggestionsBox.classList.remove('active');
                     }
                 });
-            }
-
-            // 5. How NearZo Works: Interactive Tab Switcher
+            }
             if (tabShopper && tabMerchant && stepsShopper && stepsMerchant) {
                 tabShopper.addEventListener('click', () => {
                     tabShopper.classList.add('active');

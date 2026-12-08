@@ -66,7 +66,6 @@ export class ReservationsController {
     @UserTypes('user')
     @Patch(':id/cancel')
     cancelReservation(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
-        //TODO shops can cancel
         return this.reservationsService.cancelReservation(id, req.session.userId!);
     }
 
@@ -82,6 +81,13 @@ export class ReservationsController {
     @Patch(':id/complete')
     completeReservation(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
         return this.reservationsService.completeReservation(id, req.session.userId!);
+    }
+
+    @UseGuards(SessionAuthGuard, UserTypeGuard)
+    @UserTypes('shop')
+    @Patch('shop/:id/cancel')
+    cancelReservationByShop(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
+        return this.reservationsService.cancelReservationByShop(id, req.session.userId!);
     }
     
     @UseGuards(SessionAuthGuard, UserTypeGuard)

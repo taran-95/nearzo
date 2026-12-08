@@ -1,45 +1,7 @@
-/*
 
-* NearZo Business Registration Map
-*
-* Requirements:
-* * Leaflet
-* * Geoapify API key
-*
-* HTML elements expected:
-*
-* #location              -> existing address textarea
-* #location-search       -> address search input
-* #location-map          -> map container
-* #use-my-location       -> location button
-* #location-status       -> status text
-* #selected-location     -> selected-location container
-* #selected-location-details -> address details container
-*
-* Exposes:
-* window.businessMap.getCoordinates()
-*
-* Returns:
-* {
-* 
-   latitude: Number,
-  
-* 
-   longitude: Number
-  
-* }
-  */
-
-/* =========================================================
-CONFIGURATION
-========================================================= */
-
-// Put your Geoapify API key here.
 const GEOAPIFY_API_KEY = "9d177b0c49484117b5fe7addbf50bf56";
 
-/* =========================================================
-ELEMENTS
-========================================================= */
+
 
 const locationInput =
 document.getElementById("location");
@@ -68,9 +30,7 @@ document.getElementById("selected-location");
 const selectedLocationDetails =
 document.getElementById("selected-location-details");
 
-/* =========================================================
-VALIDATE REQUIRED ELEMENTS
-========================================================= */
+
 
 if (!locationMapElement) {
 
@@ -106,9 +66,7 @@ console.error(
 
 }
 
-/* =========================================================
-LOCATION STATE
-========================================================= */
+
 
 let selectedLatitude = null;
 let selectedLongitude = null;
@@ -121,9 +79,7 @@ let autocompleteTimeout = null;
 
 let reverseGeocodeRequestId = 0;
 
-/* =========================================================
-INITIALIZE MAP
-========================================================= */
+
 
 const initialMapCenter = [
 20.5937,
@@ -137,9 +93,7 @@ initialMapCenter,
 5
 );
 
-/* =========================================================
-GEOAPIFY TILE LAYER
-========================================================= */
+
 
 L.tileLayer(
 `https://maps.geoapify.com/v1/tile/osm-carto/{z}/{x}/{y}.png?apiKey=${encodeURIComponent(GEOAPIFY_API_KEY)}`,
@@ -154,9 +108,7 @@ maxZoom: 20,
 
 ).addTo(map);
 
-/* =========================================================
-CREATE / MOVE MARKER
-========================================================= */
+
 
 function createOrMoveMarker(
 latitude,
@@ -169,9 +121,7 @@ selectedLatitude = Number(latitude);
 selectedLongitude = Number(longitude);
 
 
-/*
- * Create marker the first time.
- */
+
 
 if (!marker) {
 
@@ -186,9 +136,7 @@ if (!marker) {
     ).addTo(map);
 
 
-    /*
-     * Marker dragging finished.
-     */
+
 
     marker.on(
         "dragend",
@@ -216,9 +164,7 @@ if (!marker) {
 }
 
 
-/*
- * Center map on marker.
- */
+
 
 if (centerMap) {
 
@@ -238,9 +184,7 @@ if (centerMap) {
 
 }
 
-/* =========================================================
-MAP CLICK
-========================================================= */
+
 
 map.on(
 "click",
@@ -271,9 +215,7 @@ function(event) {
 
 );
 
-/* =========================================================
-REVERSE GEOCODING
-========================================================= */
+
 
 async function updateLocationFromCoordinates(
 latitude,
@@ -285,13 +227,7 @@ selectedLatitude = Number(latitude);
 selectedLongitude = Number(longitude);
 
 
-/*
- * Each request receives an ID.
- *
- * If the user moves the marker again before the
- * previous request finishes, the old response will
- * be ignored.
- */
+
 
 const requestId =
     ++reverseGeocodeRequestId;
@@ -331,9 +267,7 @@ try {
         await response.json();
 
 
-    /*
-     * Ignore an old request.
-     */
+
 
     if (
         requestId !==
@@ -384,9 +318,7 @@ try {
         properties;
 
 
-    /*
-     * Get formatted address.
-     */
+
 
     const formattedAddress =
         properties.formatted ||
@@ -395,9 +327,7 @@ try {
         );
 
 
-    /*
-     * Update the existing Store Address textarea.
-     */
+
 
     if (locationInput) {
 
@@ -407,9 +337,7 @@ try {
     }
 
 
-    /*
-     * Display detailed address.
-     */
+
 
     displaySelectedLocation(
         properties,
@@ -446,9 +374,7 @@ try {
 
 }
 
-/* =========================================================
-BUILD ADDRESS
-========================================================= */
+
 
 function buildAddress(properties) {
 
@@ -524,9 +450,7 @@ return parts.join(", ");
 
 }
 
-/* =========================================================
-DISPLAY SELECTED LOCATION
-========================================================= */
+
 
 function displaySelectedLocation(
 properties,
@@ -552,9 +476,7 @@ selectedLocation.style.display =
 const rows = [];
 
 
-/*
- * Building / place name
- */
+
 
 if (properties.name) {
 
@@ -568,9 +490,7 @@ if (properties.name) {
 }
 
 
-/*
- * House number
- */
+
 
 if (properties.housenumber) {
 
@@ -584,9 +504,7 @@ if (properties.housenumber) {
 }
 
 
-/*
- * Street
- */
+
 
 if (properties.street) {
 
@@ -600,9 +518,7 @@ if (properties.street) {
 }
 
 
-/*
- * Locality / suburb
- */
+
 
 const locality =
     properties.suburb ||
@@ -622,9 +538,7 @@ if (locality) {
 }
 
 
-/*
- * City
- */
+
 
 if (properties.city) {
 
@@ -638,9 +552,7 @@ if (properties.city) {
 }
 
 
-/*
- * State
- */
+
 
 if (properties.state) {
 
@@ -654,9 +566,7 @@ if (properties.state) {
 }
 
 
-/*
- * PIN / postcode
- */
+
 
 if (properties.postcode) {
 
@@ -670,9 +580,7 @@ if (properties.postcode) {
 }
 
 
-/*
- * Country
- */
+
 
 if (properties.country) {
 
@@ -686,9 +594,7 @@ if (properties.country) {
 }
 
 
-/*
- * Coordinates
- */
+
 
 rows.push(
     createDetailRow(
@@ -704,9 +610,7 @@ selectedLocationDetails.innerHTML =
 
 }
 
-/* =========================================================
-DISPLAY COORDINATES WHEN ADDRESS UNAVAILABLE
-========================================================= */
+
 
 function displayCoordinatesOnly(
 latitude,
@@ -737,9 +641,7 @@ selectedLocationDetails.innerHTML =
 
 }
 
-/* =========================================================
-CREATE DETAIL ROW
-========================================================= */
+
 
 function createDetailRow(
 label,
@@ -762,9 +664,7 @@ return `
 
 }
 
-/* =========================================================
-ADDRESS AUTOCOMPLETE
-========================================================= */
+
 
 if (locationSearch) {
 
@@ -801,10 +701,7 @@ locationSearch.addEventListener(
         }
 
 
-        /*
-         * Delay request slightly to avoid making an
-         * API request for every single keystroke.
-         */
+
 
         autocompleteTimeout =
             setTimeout(
@@ -824,9 +721,7 @@ locationSearch.addEventListener(
 
 }
 
-/* =========================================================
-FETCH ADDRESS SUGGESTIONS
-========================================================= */
+
 
 async function fetchAddressSuggestions(
 query
@@ -883,9 +778,7 @@ try {
 
 }
 
-/* =========================================================
-RENDER SUGGESTIONS
-========================================================= */
+
 
 function renderSuggestions(
 features
@@ -978,9 +871,7 @@ locationSuggestions.style.display =
 
 }
 
-/* =========================================================
-SELECT SEARCH RESULT
-========================================================= */
+
 
 function selectAddressFeature(
 feature
@@ -998,9 +889,7 @@ let longitude =
     properties.lon;
 
 
-/*
- * Fallback to GeoJSON geometry.
- */
+
 
 if (
     (latitude === undefined ||
@@ -1046,9 +935,7 @@ const formattedAddress =
     );
 
 
-/*
- * Update search box.
- */
+
 
 if (locationSearch) {
 
@@ -1069,9 +956,7 @@ if (clearSearchButton) {
 hideSuggestions();
 
 
-/*
- * Move marker.
- */
+
 
 createOrMoveMarker(
     latitude,
@@ -1080,9 +965,7 @@ createOrMoveMarker(
 );
 
 
-/*
- * Immediately show the search result.
- */
+
 
 selectedAddress =
     properties;
@@ -1108,9 +991,7 @@ setStatus(
 );
 
 
-/*
- * Reverse-geocode the exact coordinates as well.
- */
+
 
 updateLocationFromCoordinates(
     latitude,
@@ -1120,9 +1001,7 @@ updateLocationFromCoordinates(
 
 }
 
-/* =========================================================
-CLEAR SEARCH
-========================================================= */
+
 
 if (clearSearchButton) {
 
@@ -1153,9 +1032,7 @@ clearSearchButton.addEventListener(
 
 }
 
-/* =========================================================
-HIDE SUGGESTIONS
-========================================================= */
+
 
 function hideSuggestions() {
 
@@ -1171,9 +1048,7 @@ locationSuggestions.style.display =
 
 }
 
-/* =========================================================
-CLOSE SUGGESTIONS ON OUTSIDE CLICK
-========================================================= */
+
 
 document.addEventListener(
 "click",
@@ -1206,9 +1081,7 @@ function(event) {
 
 );
 
-/* =========================================================
-USE MY LOCATION
-========================================================= */
+
 
 if (useMyLocationButton) {
 
@@ -1252,9 +1125,7 @@ useMyLocationButton.addEventListener(
                     position.coords.accuracy;
 
 
-                /*
-                 * Move marker to user's position.
-                 */
+
 
                 createOrMoveMarker(
                     latitude,
@@ -1263,10 +1134,7 @@ useMyLocationButton.addEventListener(
                 );
 
 
-                /*
-                 * Display browser-reported
-                 * positioning accuracy.
-                 */
+
 
                 if (
                     Number.isFinite(
@@ -1287,9 +1155,7 @@ useMyLocationButton.addEventListener(
                 }
 
 
-                /*
-                 * Reverse-geocode coordinates.
-                 */
+
 
                 updateLocationFromCoordinates(
                     latitude,
@@ -1362,9 +1228,7 @@ useMyLocationButton.addEventListener(
 
 }
 
-/* =========================================================
-STATUS
-========================================================= */
+
 
 function setStatus(
 message
@@ -1382,9 +1246,7 @@ locationStatus.textContent =
 
 }
 
-/* =========================================================
-ESCAPE HTML
-========================================================= */
+
 
 function escapeHtml(
 value
@@ -1426,16 +1288,12 @@ return String(value)
 
 }
 
-/* =========================================================
-PUBLIC API
-========================================================= */
+
 
 window.businessMap = {
 
 
-/*
- * Get currently selected coordinates.
- */
+
 
 getCoordinates: function() {
 
@@ -1462,10 +1320,7 @@ getCoordinates: function() {
 },
 
 
-/*
- * Get the currently selected Geoapify
- * address properties.
- */
+
 
 getAddress: function() {
 
@@ -1474,9 +1329,7 @@ getAddress: function() {
 },
 
 
-/*
- * Get the Leaflet map instance.
- */
+
 
 getMap: function() {
 

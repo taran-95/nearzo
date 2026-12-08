@@ -21,14 +21,13 @@ async function loadHeader() {
                 user = data.user || data;
                 isShop = data.userType === 'shop' || user.store_name !== undefined;
             }
-        } catch (_) {
-            // Server offline or not authenticated
+        } catch (_) {
         }
 
         const navLinksHtml = `
             <nav class="nav-links" aria-label="Main Navigation">
                 <a href="/" class="nav-link ${isHome && !isAbout ? 'active' : ''}">Home</a>
-                <a href="/products/products" class="nav-link ${isProducts ? 'active' : ''}">Products</a>
+                <a href="/productList" class="nav-link ${isProducts ? 'active' : ''}">Products</a>
                 <a href="/#how-it-works" class="nav-link ${isAbout ? 'active' : ''}" id="navHowItWorks">How It Works</a>
             </nav>
         `;
@@ -62,10 +61,27 @@ async function loadHeader() {
                 </div>
             `;
         } else if (isShop) {
+            let activeShopReservations = 0;
+            try {
+                const resvRes = await fetch('http://localhost:3000/reservations/shop/dashboard', {
+                    method: "GET",
+                    credentials: "include"
+                });
+                if (resvRes.ok) {
+                    const list = await resvRes.json();
+                    if (Array.isArray(list)) {
+                        activeShopReservations = list.filter(r => r.status === 'CONFIRMED' || r.status === 'PENDING').length;
+                    }
+                }
+            } catch (_) {}
+
             navActionsHtml = `
                 <div class="nav-actions">
                     <a href="/products/uploadProductTypeSelectMenu" class="nav-pill-btn nav-pill-primary">
                         <i class="fa-solid fa-plus"></i> Add Product
+                    </a>
+                    <a href="/auth/profile#shopReservationSection" class="nav-pill-btn nav-pill-ghost">
+                        <i class="fa-solid fa-bookmark"></i> Reservations${activeShopReservations > 0 ? ` <span class="nav-pill-badge">${activeShopReservations}</span>` : ''}
                     </a>
                     <a href="/auth/profile" class="nav-pill-btn nav-pill-ghost">
                         Store Profile
@@ -78,6 +94,9 @@ async function loadHeader() {
         } else {
             navActionsHtml = `
                 <div class="nav-actions">
+                    <a href="/auth/profile#userReservationSection" class="nav-pill-btn nav-pill-ghost">
+                        <i class="fa-solid fa-bookmark"></i> My Reservations
+                    </a>
                     <a href="/auth/profile" class="nav-pill-btn nav-pill-ghost">
                         My Account
                     </a>
@@ -96,9 +115,7 @@ async function loadHeader() {
                 ${navLinksHtml}
                 ${navActionsHtml}
             </div>
-        `;
-
-        // Smooth scroll for "How It Works"
+        `;
         const howItWorksLink = document.getElementById('navHowItWorks');
         if (howItWorksLink && (currentPath === '/' || currentPath.endsWith('index.html'))) {
             howItWorksLink.addEventListener('click', (e) => {
@@ -109,9 +126,7 @@ async function loadHeader() {
                     history.pushState(null, null, '#how-it-works');
                 }
             });
-        }
-
-        // Handle Logout Click
+        }
         const logoutBtn = document.getElementById('navLogoutBtn');
         if (logoutBtn) {
             logoutBtn.addEventListener('click', async () => {
@@ -123,9 +138,7 @@ async function loadHeader() {
                 } catch (_) {}
                 window.location.href = '/';
             });
-        }
-
-        // Handle Dropdown Click Toggles (Login & Register)
+        }
         const dropdownToggles = header.querySelectorAll('.nav-dropdown > .nav-pill-btn');
         dropdownToggles.forEach(btn => {
             btn.addEventListener('click', (e) => {
@@ -146,9 +159,7 @@ async function loadHeader() {
     } catch (error) {
         console.warn('Navbar load error:', error.message);
     }
-}
-
-// Auto-run when DOM is ready
+}
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', loadHeader);
 } else {

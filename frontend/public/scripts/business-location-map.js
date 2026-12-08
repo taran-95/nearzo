@@ -1,14 +1,5 @@
-/* ==========================================================
-   Store Location Map
-   Uses Leaflet for the map + Geoapify for:
-     - Address Autocomplete API  (search bar suggestions)
-     - Reverse Geocoding API     (drag pin / "use my location")
-   ========================================================== */
 
-// TODO: replace with your real Geoapify API key from https://myprojects.geoapify.com/
-const GEOAPIFY_API_KEY = "9d177b0c49484117b5fe7addbf50bf56";
-
-// Default map center/zoom shown before the user picks a location
+const GEOAPIFY_API_KEY = "9d177b0c49484117b5fe7addbf50bf56";
 const DEFAULT_CENTER = [20.5937, 78.9629]; // India, roughly centered
 const DEFAULT_ZOOM = 5;
 const SELECTED_ZOOM = 17;
@@ -24,9 +15,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const latInput = document.getElementById("store_lat");
     const lonInput = document.getElementById("store_lon");
 
-    if (!document.getElementById("store-map")) return; // block not present on this page
-
-    // ---- Map setup ----
+    if (!document.getElementById("store-map")) return; // block not present on this page
     const map = L.map("store-map").setView(DEFAULT_CENTER, DEFAULT_ZOOM);
 
     L.tileLayer(
@@ -52,9 +41,7 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         }
         map.setView([lat, lon], SELECTED_ZOOM);
-    }
-
-    // Clicking the map also places/moves the pin
+    }
     map.on("click", function (e) {
         placeMarker(e.latlng.lat, e.latlng.lng);
         setCoordinates(e.latlng.lat, e.latlng.lng);
@@ -74,11 +61,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function clearError() {
         locationError.style.display = "none";
         locationError.textContent = "";
-    }
-
-    // Build a readable "street, building, pincode, city" style line from
-    // a Geoapify result's `properties` object (works for both autocomplete
-    // and reverse geocoding responses).
+    }
     function formatAddressParts(props) {
         const parts = [];
 
@@ -96,13 +79,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function showResolvedAddress(props) {
         resolvedText.textContent = props.formatted || formatAddressParts(props);
-        resolvedBox.style.display = "block";
-
-        // Keep the store address field in sync with the pinned location
+        resolvedBox.style.display = "block";
         addressTextarea.value = props.formatted || formatAddressParts(props);
-    }
-
-    // ---- Reverse geocoding (used on drag / map click / geolocation) ----
+    }
     async function reverseGeocode(lat, lon) {
         try {
             const url =
@@ -125,9 +104,7 @@ document.addEventListener("DOMContentLoaded", function () {
         } catch (err) {
             showError("Couldn't look up the address for this location. The pin's coordinates are still saved.");
         }
-    }
-
-    // ---- Address Autocomplete (search bar) ----
+    }
     let debounceTimer = null;
     let activeSuggestionIndex = -1;
     let currentSuggestions = [];
@@ -211,9 +188,7 @@ document.addEventListener("DOMContentLoaded", function () {
         suggestionsBox.innerHTML = "";
         currentSuggestions = [];
         activeSuggestionIndex = -1;
-    }
-
-    // Keyboard navigation for the suggestions list
+    }
     searchInput.addEventListener("keydown", function (e) {
         const items = suggestionsBox.querySelectorAll(".suggestion-item");
         if (!items.length) return;
@@ -237,16 +212,12 @@ document.addEventListener("DOMContentLoaded", function () {
     function updateActiveSuggestion(items) {
         items.forEach((el, i) => el.classList.toggle("active", i === activeSuggestionIndex));
         items[activeSuggestionIndex].scrollIntoView({ block: "nearest" });
-    }
-
-    // Close the dropdown when clicking elsewhere on the page
+    }
     document.addEventListener("click", function (e) {
         if (!searchInput.contains(e.target) && !suggestionsBox.contains(e.target)) {
             closeSuggestions();
         }
-    });
-
-    // ---- "Use My Current Location" button ----
+    });
     locateBtn.addEventListener("click", function () {
         if (!navigator.geolocation) {
             showError("Geolocation isn't supported by your browser.");
