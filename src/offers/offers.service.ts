@@ -33,7 +33,7 @@ export class OffersService {
                         owner_name: true,
                         address: true,
                         phone: true,
-                        email: true
+email: true
                     }
                 }
             }
@@ -79,25 +79,28 @@ export class OffersService {
     }
 
     async updateOffer(id: number, dto: UpdateOfferDto, sellerId: number) {
-        const offer = await this.prisma.offer.findUnique({where: {id: id}});
-        if(!offer) {
-            throw new NotFoundException("Offer not found");
+        const offer = await this.prisma.offer.findUnique({ where: { id: id } });
+        if (!offer) {
+            throw new NotFoundException('Offer not found');
         }
-        if(offer.sellerId !== sellerId) {
-            throw new ForbiddenException("You do not have the permission to modify this offer");
+        if (offer.sellerId !== sellerId) {
+            throw new ForbiddenException('You do not have permission to modify this offer');
         }
-        return this.prisma.offer.update({where: {id}, data: dto} );
+        return this.prisma.offer.update({
+            where: { id: id },
+            data: dto
+        });
     }
 
     async deleteOffer(id: number, sellerId: number) { 
-        const offer = await this.prisma.offer.findUnique({where: {id: id}});
-        if(!offer) {
-            throw new NotFoundException("Offer not found");
+        const offer = await this.prisma.offer.findUnique({ where: { id: id } });
+        if (!offer) {
+            throw new NotFoundException('Offer not found');
         }
-        if(offer.sellerId !== sellerId) {
-            throw new ForbiddenException("You do not have the permission to delete this offer");
+        if (offer.sellerId !== sellerId) {
+            throw new ForbiddenException('You do not have permission to delete this offer');
         }
-        return this.prisma.offer.delete({where: {id: id}});
+        return this.prisma.offer.delete({ where: { id: id } });
     }
 
     async getNearByOffers(productId: number, radiusKm: number, latitude: number, longitude: number) {

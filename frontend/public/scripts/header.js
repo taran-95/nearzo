@@ -28,7 +28,7 @@ async function loadHeader() {
         const navLinksHtml = `
             <nav class="nav-links" aria-label="Main Navigation">
                 <a href="/" class="nav-link ${isHome && !isAbout ? 'active' : ''}">Home</a>
-                <a href="/productList" class="nav-link ${isProducts ? 'active' : ''}">Products</a>
+                <a href="/products/products" class="nav-link ${isProducts ? 'active' : ''}">Products</a>
                 <a href="/#how-it-works" class="nav-link ${isAbout ? 'active' : ''}" id="navHowItWorks">How It Works</a>
             </nav>
         `;

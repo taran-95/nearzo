@@ -63,11 +63,11 @@
                     <!-- Quick Category Pills -->
                     <div class="quick-tags">
                         <span class="quick-tags-label"><i class="fa-solid fa-bolt"></i> Popular:</span>
-                        <a href="/productList?search=Coca" class="tag-pill">Coca-Cola</a>
-                        <a href="/productList?search=Gamepad" class="tag-pill">Gamepads</a>
-                        <a href="/productList?search=Cream" class="tag-pill">Skincare</a>
-                        <a href="/productList?search=Coffee" class="tag-pill">Coffee</a>
-                        <a href="/productList?search=Electronics" class="tag-pill">Electronics</a>
+                        <a href="/products/products?search=Coca" class="tag-pill">Coca-Cola</a>
+                        <a href="/products/products?search=Gamepad" class="tag-pill">Gamepads</a>
+                        <a href="/products/products?search=Cream" class="tag-pill">Skincare</a>
+                        <a href="/products/products?search=Coffee" class="tag-pill">Coffee</a>
+                        <a href="/products/products?search=Electronics" class="tag-pill">Electronics</a>
                     </div>
                 </div>
 
@@ -112,7 +112,7 @@
                     <button type="button" class="slider-btn" id="sliderNextBtn" title="Next Products">
                         <i class="fa-solid fa-chevron-right"></i>
                     </button>
-                    <a href="/productList" class="explore-all-btn">
+                    <a href="/products/products" class="explore-all-btn">
                         Explore Catalog <i class="fa-solid fa-arrow-right"></i>
                     </a>
                 </div>
@@ -141,7 +141,7 @@
             </div>
 
             <div class="categories-grid">
-                <a href="/productList?search=Food" class="category-card">
+                <a href="/products/products?search=Food" class="category-card">
                     <div class="cat-icon-badge">
                         <i class="fa-solid fa-basket-shopping"></i>
                     </div>
@@ -151,7 +151,7 @@
                     </div>
                 </a>
 
-                <a href="/productList?search=Electronics" class="category-card">
+                <a href="/products/products?search=Electronics" class="category-card">
                     <div class="cat-icon-badge">
                         <i class="fa-solid fa-gamepad"></i>
                     </div>
@@ -161,7 +161,7 @@
                     </div>
                 </a>
 
-                <a href="/productList?search=Cream" class="category-card">
+                <a href="/products/products?search=Cream" class="category-card">
                     <div class="cat-icon-badge">
                         <i class="fa-solid fa-prescription-bottle-medical"></i>
                     </div>
@@ -171,7 +171,7 @@
                     </div>
                 </a>
 
-                <a href="/productList?search=General" class="category-card">
+                <a href="/products/products?search=General" class="category-card">
                     <div class="cat-icon-badge">
                         <i class="fa-solid fa-pump-soap"></i>
                     </div>
@@ -317,7 +317,7 @@
                     <h2>Start shopping your neighborhood shelves today.</h2>
                     <p>Discover products available within walking distance right now.</p>
                     <div class="bottom-cta-buttons">
-                        <a href="/productList" class="cta-btn-white">
+                        <a href="/products/products" class="cta-btn-white">
                             Explore Local Catalog <i class="fa-solid fa-arrow-right"></i>
                         </a>
                         <a href="/products/uploadProductTypeSelectMenu" class="cta-btn-outline">
@@ -349,10 +349,10 @@
 
                 <div class="footer-col">
                     <h4>Shoppers</h4>
-                    <a href="/productList">Browse Catalog</a>
+                    <a href="/products/products">Browse Catalog</a>
                     <a href="/#about">How NearZo Works</a>
-                    <a href="/productList?search=Food">Groceries & Snacks</a>
-                    <a href="/productList?search=Electronics">Electronics</a>
+                    <a href="/products/products?search=Food">Groceries & Snacks</a>
+                    <a href="/products/products?search=Electronics">Electronics</a>
                 </div>
 
                 <div class="footer-col">
@@ -417,69 +417,42 @@
             // 1. Fetch Real Products from Backend
             try {
                 const response = await fetch('http://localhost:3000/products');
-                if (!response.ok) throw new Error('Failed to load products');
-                
-                const data = await response.json();
-                if (Array.isArray(data) && data.length > 0) {
+                if (response.ok) {
+                    const data = await response.json();
+                    if (Array.isArray(data) && data.length > 0) {
+                        catalogProducts = data.map(p => {
+                            const name = p.customProduct?.name || p.name || 'Unnamed Product';
+                            const desc = p.customProduct?.description || p.description || '';
+                            const price = p.price || 40;
+                            const storeName = p.store_name || 'Verified Neighborhood Store';
+                            const storeLocation = p.store_location || '250m away • Local Market';
+                            const category = p.category || 'Retail Store Item';
 
-                    // 1. Wrap geolocation in a Promise so we can await it
-                    const coords = await new Promise((resolve, reject) => {
-                        navigator.geolocation.getCurrentPosition(
-                            (position) => resolve(position.coords),
-                            (error) => reject(error)
-                        );
-                    });
+                            let img = '';
+                            const images = p.customProduct?.images || p.images || [];
+                            if (images.length > 0 && images[0]?.path) {
+                                const clean = images[0].path.replace(/\\/g, '/');
+                                img = `http://localhost:3000/${clean.startsWith('/') ? clean.slice(1) : clean}`;
+                            } else if (p.imageUrl) {
+                                img = p.imageUrl;
+                            }
 
-                    // 2. Map products and use Promise.all to wait for all fetch calls to finish
-                    const productPromises = data.map(async (p) => {
-                        const offerResponse = await fetch(`http://localhost:3000/offers/nearby?productId=${p.id}&radius=5000&lat=${coords.latitude}&long=${coords.longitude}`);
-                        
-                        if (!offerResponse.ok) {
-                            const error = await offerResponse.json();
-                            throw new Error(error.message);
-                        }
-
-                        const offers = await offerResponse.json();
-
-                        const name = p.customProduct?.name || p.identifiedProduct?.name || 'Unnamed Product';
-                        const desc = p.customProduct?.description || p.identifiedProduct?.description || '';
-                        const price = offers[0]?.price || "No Offer Created For this Product Yet";
-                        const storeName = offers[0]?.store_name || 'Verified Neighborhood Store';
-                        
-                        // Fixed safety check for distance_km to avoid crashing if offers[0] is undefined
-                        const distanceVal = offers[0]?.distance_km;
-                        const storeLocation = (typeof distanceVal === 'number') ? `${distanceVal.toFixed(2)}km away • Local Market` : 'No Offer Created For this Product Yet';
-                        
-                        const category = p.identifiedProduct?.category || 'Retail Store Item';
-
-                        let img = '';
-                        const images = p.customProduct?.images || p.identifiedProduct?.images || [];
-                        if (images.length > 0 && images[0]?.path) {
-                            const clean = images[0].path.replace(/\\/g, '/');
-                            img = `http://localhost:3000/${clean.startsWith('/') ? clean.slice(1) : clean}`;
-                        } else if (p.identifiedProduct?.imageUrl) {
-                            img = p.identifiedProduct?.imageUrl;
-                        }
-                        
-                        return {
-                            id: String(p.id),
-                            name,
-                            description: desc,
-                            price,
-                            store_name: storeName,
-                            store_location: storeLocation,
-                            category,
-                            imageUrl: img
-                        };
-                    });
-
-                    // 3. Await all promises to resolve into the final array of objects
-                    catalogProducts = await Promise.all(productPromises);
+                            return {
+                                id: String(p.id),
+                                name,
+                                description: desc,
+                                price,
+                                store_name: storeName,
+                                store_location: storeLocation,
+                                category,
+                                imageUrl: img
+                            };
+                        });
+                    }
                 }
             } catch (err) {
                 console.warn('Backend products not loaded:', err);
             }
-            console.log(catalogProducts);
 
             const displayProducts = catalogProducts;
 
@@ -538,9 +511,9 @@
             function executeSearch(query) {
                 const q = (query || '').trim();
                 if (q) {
-                    window.location.href = `/productList?search=${encodeURIComponent(q)}`;
+                    window.location.href = `/products/products?search=${encodeURIComponent(q)}`;
                 } else {
-                    window.location.href = '/productList';
+                    window.location.href = '/products/products';
                 }
             }
 
@@ -574,7 +547,7 @@
                         `;
                     } else {
                         suggestionsBox.innerHTML = matched.map(m => `
-                            <a class="suggestion-item" href="/productListing/${m.id}">
+                            <a class="suggestion-item" href="/products/products?search=${encodeURIComponent(m.name)}">
                                 <img src="${escapeHtml(m.imageUrl || 'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=100&q=80')}" alt="${escapeHtml(m.name)}" class="suggestion-img" onerror="this.src='https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=100&q=80'">
                                 <div class="suggestion-info">
                                     <div class="suggestion-title">${escapeHtml(m.name)}</div>

@@ -1716,22 +1716,6 @@ a.nav-link:visited {
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 }
 
-.reservation-card {
-    background: #ffffff;
-    border: 1px solid var(--border-subtle);
-    border-radius: 14px;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.reservation-card:hover {
-    border-color: #000000;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-}
-
 .product-img-wrapper {
     position: relative;
     width: 100%;
